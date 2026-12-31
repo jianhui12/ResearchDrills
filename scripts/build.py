@@ -1,4 +1,4 @@
-"""Build the offline web page and installable skill using only Python 3.9+."""
+"""Build the offline player, LAN edition and installable skill with Python 3.9+."""
 import argparse
 import json
 import re
@@ -85,7 +85,18 @@ def main():
             if path.is_file() and path.suffix in {".json", ".md", ".yaml", ".py"}:
                 out.write(path, path.relative_to(SKILL.parent).as_posix())
         out.write(ROOT / "LICENSE", "research-drills/LICENSE")
-    print("Created dist/ResearchDrills.html and dist/research-drills.zip")
+    # Serve the same player on a trusted network. This mode never loads PeerJS.
+    with ZipFile(DIST / "ResearchDrills-LAN.zip", "w", ZIP_DEFLATED) as out:
+        folder = "ResearchDrills-LAN/"
+        for file in ("LICENSE", "live/README.md", "live/serve.mjs"):
+            out.write(ROOT / file, folder + file)
+        launcher = (ROOT / "live" / "Start-ResearchDrills.cmd").read_text("ascii")
+        out.writestr(folder + "Start-ResearchDrills.cmd", launcher.replace("\n", "\r\n"))
+        for path in sorted(WEB.iterdir()):
+            if path.is_file() and path.suffix in {".html", ".css", ".js"}:
+                out.write(path, folder + "docs/" + path.name)
+        out.write(WEB / "vendor" / "qrcode.js", folder + "docs/vendor/qrcode.js")
+    print("Built the offline player, LAN host and skill in dist/")
 
 
 if __name__ == "__main__":

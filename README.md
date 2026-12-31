@@ -8,7 +8,7 @@ A new model beats the baseline by three points. A colleague notices that it trai
 
 [![Daily Second Look and four experiment challenges](assets/preview-en.png)](https://jianhui12.github.io/ResearchDrills/?lang=en)
 
-[**Try the training-log puzzle**](https://jianhui12.github.io/ResearchDrills/?lang=en#round/B001) · [**Host it on a projector**](https://jianhui12.github.io/ResearchDrills/?lang=en#meet/B001) · [Browse the library](https://jianhui12.github.io/ResearchDrills/?lang=en#looks)
+[**Try the training-log puzzle**](https://jianhui12.github.io/ResearchDrills/?lang=en#round/B001) · [**Host a live vote**](https://jianhui12.github.io/ResearchDrills/?lang=en#meet/B001) · [Browse the library](https://jianhui12.github.io/ResearchDrills/?lang=en#looks)
 
 ## Second Look
 
@@ -27,15 +27,18 @@ A review separates decisions, experimental design and predictions. Marking a cho
 
 These six topics are original teaching simulations. Each has eight records and two pairs of experiment and prediction questions. A fixed key specifies an ordered selection of three records, a question pair and option order. That gives 336 sequences per topic, with recurring material. The daily key follows your local date. A copied round link keeps the same key across devices and languages.
 
-## Run a lab meeting
+## Run a live lab meeting
 
-1. [Open a host screen](https://jianhui12.github.io/ResearchDrills/?lang=en#meet/R001). Project the question and ask everyone to answer privately on paper or via the QR code.
-2. Each phone generates a response code. **Participants pass their codes to the host**, who pastes them into **Collect responses**. No server collects votes. A code contains the round key, five readable choices and a random slip identifier. Identical codes count once. Codes cannot verify identity.
-3. Look at disagreement before selecting **Reveal & discuss**. Export anonymous totals as CSV. The host screen keeps codes in tab session storage until cleared or the session ends.
+1. [Open the projector](https://jianhui12.github.io/ResearchDrills/?lang=en#meet/B001) and click **Start live session**. Keep the tab open. Participants scan the QR code or follow **Copy join link**. Each room gets a fresh link, even if two groups pick the same drill.
+2. Each phone follows the host. **Votes arrive automatically.** The projector counts submissions and leaves the distribution hidden until you choose **Show live votes** or **Lock & discuss**. Phones see the breakdown only after locking.
+3. Ask two people to explain different choices. Select **Revote** to try again on the same evidence, or proceed to the next step. The switch count compares only people who submitted both votes.
+4. After step five, **Reveal & review** shows the reasoning on all screens. Export the aggregate CSV before **End and clear**.
+
+The online version uses [PeerJS](https://peerjs.com/) for WebRTC connections. The host tab keeps the ballots. Network restrictions may prevent phones from connecting. For a room with limited internet, [download the LAN edition](https://github.com/jianhui12/ResearchDrills/releases/latest/download/ResearchDrills-LAN.zip) and [run it on a trusted network](live/README.md#english-quick-start). Only the host needs Node.js 20+. Offline slides and printable worksheets remain available.
 
 [Printable worksheets](https://github.com/jianhui12/ResearchDrills/releases/latest/download/ResearchDrills-worksheets.zip) · [Host keys with answers](https://github.com/jianhui12/ResearchDrills/releases/latest/download/ResearchDrills-host-keys.zip)
 
-Each pack includes six English and six Chinese two-page PDFs for the 001 rounds. For any other key use **Handouts** in the presenter view. The student download is a script-free HTML page without solutions. The QR code opens the online participant page, so use paper in an offline room.
+Each pack includes six English and six Chinese two-page PDFs for the 001 rounds. For any other key use **Handouts** in the presenter view. The student download is a script-free HTML page without solutions. The offline slides retain the earlier response-code flow for groups that want to work at their own pace.
 
 ## Experiment challenges
 
@@ -86,6 +89,8 @@ python skills/research-drills/scripts/deal.py attention brief --lang en
 
 Runs, notes, branches and custom drills stay in this browser. Clearing site storage or changing device or file location may lose progress. Export important recaps as Markdown and custom drills as JSON. Shared challenge links omit responses. Review text before pasting a personal recap or private material into an external service. The static app and skill contain answer keys. Use them for practice and discussion. There is no validation of research ability or automatic scoring of free text.
 
+A live invitation gives anyone with the link access to that room. Share it only with the group. Each browser stores a random room-specific identifier. The WebRTC host keeps the choices under these identifiers in tab storage, and the LAN edition keeps them in process memory. Neither mode asks for names. Connection services and peers may see network addresses. A shared browser counts as one participant. A new browser can vote separately. The joined counter is cumulative. Rooms expire after two hours and accept up to 100 browser IDs, subject to device and network capacity. Live voting is for discussion, without identity checks. The CSV contains counts only.
+
 ## Build and contribute
 
 Open `docs/index.html` from a checkout. To build, use Python 3.9+ with its standard library. Node.js 20+ runs the web rules and enables the cross-language parity test.
@@ -94,10 +99,10 @@ Open `docs/index.html` from a checkout. To build, use Python 3.9+ with its stand
 python scripts/build.py
 python scripts/build.py --check
 python -m unittest discover -s tests
-node --test tests/engine.test.cjs tests/second.test.cjs
+node --test tests/engine.test.cjs tests/second.test.cjs tests/room.test.cjs
 python examples/fingerprints.py
 ```
 
-The last command reveals device outcomes. Edit the [experiment](skills/research-drills/references/cases) or [Second Look](skills/research-drills/references/second-look) files and rebuild `docs/data.js`. With Playwright and Chromium installed, run `node --test tests/browser.cjs tests/meeting.cjs` after building. Set `CHROME_PATH` to use an existing Chrome. Run `node scripts/handouts.cjs` to print starter PDFs under `dist/student` and `dist/host`.
+The last command reveals device outcomes. Edit the [experiment](skills/research-drills/references/cases) or [Second Look](skills/research-drills/references/second-look) files and rebuild `docs/data.js`. With Playwright and Chromium installed, run `node --test tests/browser.cjs tests/meeting.cjs tests/live.cjs` after building. Set `CHROME_PATH` to use an existing Chrome. Run `node scripts/handouts.cjs` to print starter PDFs under `dist/student` and `dist/host`.
 
-[Contribute](CONTRIBUTING.md) · [MIT license](LICENSE). Cited papers remain with their rights holders. Local QR rendering uses [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase, with the MIT notice in [the bundled file](docs/vendor/qrcode.js).
+[Contribute](CONTRIBUTING.md) · [MIT license](LICENSE). Cited papers remain with their rights holders. Local QR rendering uses [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase, with the MIT notice in [the bundled file](docs/vendor/qrcode.js). Live sessions load [PeerJS 1.5.5](https://github.com/peers/peerjs) by Michelle Bu and Eric Zhang. The [local copy](docs/vendor/peer.js) includes its MIT notice.

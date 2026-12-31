@@ -8,7 +8,7 @@
 
 [![ResearchDrills 中文首页，含每日改判与四个实验挑战](assets/preview-zh.png)](https://jianhui12.github.io/ResearchDrills/?lang=zh)
 
-[**试试这道训练日志题**](https://jianhui12.github.io/ResearchDrills/?lang=zh#round/B001) · [**在组会上投屏**](https://jianhui12.github.io/ResearchDrills/?lang=zh#meet/B001) · [查看六个主题](https://jianhui12.github.io/ResearchDrills/?lang=zh#looks)
+[**试试这道训练日志题**](https://jianhui12.github.io/ResearchDrills/?lang=zh#round/B001) · [**发起实时组会**](https://jianhui12.github.io/ResearchDrills/?lang=zh#meet/B001) · [查看六个主题](https://jianhui12.github.io/ResearchDrills/?lang=zh#looks)
 
 ## 每日改判
 
@@ -27,15 +27,18 @@
 
 六个主题均为原创模拟材料。每个主题有 8 份记录，按顺序选 3 份，形成 336 种排列，搭配两套交替出现的实验推演。不同题号会复用部分材料。每日练习按设备日期轮换，分享同一题号则能跨设备、跨语言复现材料与选项顺序。练习统计按题号只计第一次完成的记录。
 
-## 带一场组会
+## 组会实时答题
 
-1. [打开投屏页](https://jianhui12.github.io/ResearchDrills/?lang=zh#meet/R001)，投影题面，让大家先在纸上写下判断，也可以扫码用手机答题。
-2. 手机完成五步后会生成答题码。**组员把码交给主持人，主持人点「收答题码」批量粘贴**。答题码含题号、五个可读的选项和随机编号，重复码只计一次。它不能验证身份。
-3. 先看选择分布，请意见不同的人各说一条理由，再点「揭晓并讨论」。可以导出每步的汇总 CSV。答题码暂存在主持人的浏览器标签页中，可手动清空。
+1. 在电脑上[打开投屏页](https://jianhui12.github.io/ResearchDrills/?lang=zh#meet/B001)，点 **开启实时组会**，保持标签页打开。组员扫码，或打开主持人复制的参与链接。同一题号可以开多个独立房间。
+2. 手机跟随主持人逐步答题。**提交后自动计票，无需交码。** 投屏默认只显示加入和已答人数。点「实时分布」可以提前看票数，点「锁定并讨论」后，手机也会显示分布。
+3. 请持不同意见的人各说一条依据。可以直接进入下一步，也可以点「讨论后再投」，用同一份材料再投一次。改判人数只统计两轮都提交的参与者。
+4. 第五步锁定后点「揭晓与复盘」，投屏和手机同时展示参考答案与理由。需要保留统计时，先导出 CSV，再结束并清空房间。
+
+网页版使用 [PeerJS](https://peerjs.com/) 建立 WebRTC 连接，答卷暂存在主持人标签页。若校园网限制连接或教室没有外网，可[下载局域网版](https://github.com/jianhui12/ResearchDrills/releases/latest/download/ResearchDrills-LAN.zip)，按[启动说明](live/README.md)在可信局域网内使用。只有主持人电脑需要 Node.js 20+。也可使用离线投屏和纸质练习单。
 
 [**学员练习单**](https://github.com/jianhui12/ResearchDrills/releases/latest/download/ResearchDrills-worksheets.zip) · [**主持人版，含答案**](https://github.com/jianhui12/ResearchDrills/releases/latest/download/ResearchDrills-host-keys.zip)
 
-两份压缩包各收录六个主题的 001 号题，中文、英文各 6 份，每份两页 A4。其他题号可在投屏页点「讲义」下载独立 HTML 文件，用浏览器打印或另存为 PDF。学员练习单只含题面和留白。二维码会打开在线学员页，无网络时可以用纸面材料。
+两份压缩包各收录六个主题的 001 号题，中文、英文各 6 份，每份两页 A4。其他题号可在投屏页点「讲义」下载独立 HTML 文件，用浏览器打印或另存为 PDF。学员练习单只含题面和留白。离线投屏保留了旧版答题码，适合大家按各自节奏完成五步。
 
 ## 实验挑战
 
@@ -88,6 +91,8 @@ python skills/research-drills/scripts/deal.py attention brief --lang zh
 
 复制同题链接不会带上作答。转发答题码、个人复盘或自制题之前请检查内容。静态应用和 Skill 内含答案，适合自练和组会。文字理由留给讨论，练习结果只描述具体题目中的选择。
 
+拿到参与链接的人都能加入，请只在组内分享。每个浏览器为本场保存一个随机标识，无需填写姓名。网页直连时，主持人标签页按标识暂存选择。局域网版将选择留在组会电脑的进程内存。连接服务和通信双方可能看到网络地址。每个浏览器每轮限交一次，换浏览器可能被视为不同的人。加入人数是累计值，不能用于核验身份。房间有效期 2 小时，最多接收 100 个浏览器标识，实际连接能力取决于设备和网络。CSV 只包含汇总数据。
+
 ## 本地开发
 
 直接打开 `docs/index.html` 即可运行。用 Python 3.9+ 标准库构建离线网页及 Skill 压缩包。网页规则和网页与 Skill 的一致性检查需 Node.js 20+。
@@ -96,10 +101,10 @@ python skills/research-drills/scripts/deal.py attention brief --lang zh
 python scripts/build.py
 python scripts/build.py --check
 python -m unittest discover -s tests
-node --test tests/engine.test.cjs tests/second.test.cjs
+node --test tests/engine.test.cjs tests/second.test.cjs tests/room.test.cjs
 python examples/fingerprints.py
 ```
 
-最后一条命令会打印设备分类题的结果。修改[实验挑战](skills/research-drills/references/cases)或[改判题组](skills/research-drills/references/second-look)后重新构建，即可同步 `docs/data.js`。开发环境装好 Playwright 和 Chromium 后运行 `node --test tests/browser.cjs tests/meeting.cjs`。也可以用 `CHROME_PATH` 指向已有的 Chrome。运行 `node scripts/handouts.cjs` 可将入门题组讲义输出到 `dist/student` 和 `dist/host`。
+最后一条命令会打印设备分类题的结果。修改[实验挑战](skills/research-drills/references/cases)或[改判题组](skills/research-drills/references/second-look)后重新构建，即可同步 `docs/data.js`。开发环境装好 Playwright 和 Chromium 后运行 `node --test tests/browser.cjs tests/meeting.cjs tests/live.cjs`。也可以用 `CHROME_PATH` 指向已有的 Chrome。运行 `node scripts/handouts.cjs` 可将入门题组讲义输出到 `dist/student` 和 `dist/host`。
 
-[贡献说明](CONTRIBUTING.md) · 项目原创部分采用 [MIT 许可证](LICENSE)。引用论文的权利归原权利人所有。二维码使用 Kazuhiko Arase 的 [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) 在本地生成，MIT 声明见[随附源文件](docs/vendor/qrcode.js)。
+[贡献说明](CONTRIBUTING.md) · 项目原创部分采用 [MIT 许可证](LICENSE)。引用论文的权利归原权利人所有。二维码使用 Kazuhiko Arase 的 [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) 在本地生成，MIT 声明见[随附源文件](docs/vendor/qrcode.js)。实时组会按需加载 Michelle Bu 和 Eric Zhang 的 [PeerJS 1.5.5](https://github.com/peers/peerjs)，MIT 声明见[本地副本](docs/vendor/peer.js)。

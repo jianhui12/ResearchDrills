@@ -1,0 +1,509 @@
+/* Shared projector, phone and local network views. */
+.live-board .labside {
+  gap: 14px;
+  position: static;
+}
+.live-start,
+.live-invite,
+.live-ack,
+.live-connect {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.live-start {
+  gap: 16px;
+}
+.live-start .btn.primary,
+.live-guest .lab-actions .btn {
+  width: 100%;
+  min-height: 48px;
+  font-size: 16px;
+}
+.live-start p,
+.live-ack p {
+  font-size: 16px;
+  color: var(--body);
+}
+.live-start small,
+.live-invite small,
+.live-note,
+.live-joined {
+  font-size: 14px;
+  color: var(--muted);
+}
+.live-symbol {
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--purple-bg);
+  color: var(--accent);
+  width: 56px;
+  height: 56px;
+}
+.start-links,
+.live-actions > div,
+.live-warning,
+.live-client-top,
+.live-cue,
+.live-compare,
+.live-compare > div,
+.live-counter > div,
+.live-signal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.start-links {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 3px 14px;
+}
+.live-counter.panel {
+  padding: 17px 21px;
+}
+.live-counter > div:first-child,
+.live-client-top {
+  justify-content: space-between;
+  font-weight: 600;
+  color: var(--accent);
+  font-size: 14px;
+}
+.live-counter > div:first-child span {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--body);
+}
+.live-count {
+  margin: 8px 0 11px;
+  font-variant-numeric: tabular-nums;
+  gap: 7px;
+}
+.live-count strong {
+  font-size: 36px;
+  line-height: 1.16;
+  letter-spacing: -0.04em;
+}
+.live-count .live-joined {
+  margin-left: auto;
+}
+.live-track {
+  height: 7px;
+  background: var(--purple-bg);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.live-track i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+}
+.live-invite.panel {
+  padding: 18px 16px 16px;
+}
+.live-invite h2 {
+  font-size: 18px;
+}
+.live-invite .qrZoom {
+  width: min(214px, 100%);
+  margin: 0;
+}
+.live-invite .btn {
+  min-height: 42px;
+  padding: 9px 16px;
+  margin: 4px 0 9px;
+}
+.live-actions > div {
+  gap: 18px;
+}
+.live-actions {
+  z-index: 3;
+}
+.live-signal {
+  display: inline-flex;
+  gap: 7px;
+  line-height: 1.5;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #fff1da;
+  color: #8a4c10;
+}
+.live-signal::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  background: currentColor;
+  border-radius: 50%;
+}
+.live-signal.connected {
+  color: #116245;
+  background: #def7ea;
+}
+.live-warning {
+  font-size: 14px;
+  flex-wrap: wrap;
+  background: #fff3dd;
+  color: #804210;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 15px;
+}
+.live-warning .text-btn {
+  color: inherit;
+  text-decoration: underline;
+}
+.live-start .live-warning,
+.live-connect .live-warning {
+  justify-content: center;
+  gap: 4px 10px;
+  margin: 0;
+}
+.live-projection {
+  min-width: 0;
+}
+.live-projection .ballot-row > div:first-child,
+.live-result .ballot-row > div:first-child {
+  font-size: 16px;
+}
+.live-projection .ballot-row em,
+.live-result .ballot-row em {
+  font-size: 15px;
+}
+.live-cue {
+  color: #493890;
+  font-size: 15px;
+  line-height: 1.6;
+  padding: 12px 15px;
+  margin: 13px 0 0;
+  background: var(--purple-bg);
+  border-radius: 12px;
+}
+.live-compare {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  background: #23234a;
+  color: white;
+  padding: 13px 17px;
+  border-radius: 13px;
+  font-size: 15px;
+}
+.live-compare > div {
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-variant-numeric: tabular-nums;
+}
+.live-compare span {
+  white-space: nowrap;
+  color: #ebe7ff;
+}
+.live-compare b:last-child {
+  color: var(--lime);
+}
+.live-connect,
+.live-ended {
+  gap: 12px;
+}
+.live-client-top {
+  margin-bottom: 14px;
+}
+.live-guest .live-note {
+  margin-top: 12px;
+}
+.live-guest .lab-actions {
+  margin-top: 16px;
+}
+.live-ack {
+  gap: 12px;
+  padding: 32px 24px;
+}
+.live-ack .live-symbol {
+  border-radius: 50%;
+}
+.live-ack.sent .live-symbol {
+  background: #d8f7e7;
+  color: var(--green);
+}
+.live-ack p strong,
+.live-mine {
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: var(--purple-bg);
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.live-ack p:last-child {
+  color: var(--muted);
+  font-size: 15px;
+}
+.live-result .overline {
+  margin: 0;
+}
+.live-result h2 {
+  font-size: 19px;
+  margin-top: 14px;
+}
+.live-result .split {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.live-review {
+  max-width: 880px;
+  margin: 0 auto;
+}
+.live-review .lesson h2 {
+  font-size: 20px;
+  line-height: 1.55;
+  margin: 10px 0;
+}
+.live-review .live-mine {
+  margin-top: 10px;
+}
+@media (min-width: 801px) and (max-height: 860px) {
+  .live-board .labside {
+    gap: 10px;
+  }
+  .live-counter.panel {
+    padding: 12px 17px;
+  }
+  .live-invite.panel {
+    padding: 11px 14px;
+  }
+  .live-invite .qrZoom {
+    width: min(180px, 100%);
+  }
+  .live-invite .btn {
+    padding: 7px 13px;
+    margin: 0 0 6px;
+    min-height: 35px;
+  }
+  .live-start {
+    gap: 13px;
+  }
+  .live-count strong {
+    font-size: 31px;
+  }
+  .live-cue,
+  .live-compare {
+    margin-top: 9px;
+    padding: 9px 14px;
+  }
+}
+@media (max-width: 1000px) {
+  .live-start {
+    padding: 19px 16px;
+  }
+  .live-board .host-grid {
+    grid-template-columns: minmax(0, 1fr) 245px;
+  }
+}
+@media (max-width: 800px) {
+  .live-board .host-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .live-start {
+    order: -1;
+    gap: 10px;
+  }
+  .live-start .live-symbol {
+    display: none;
+  }
+  .live-start .btn.primary {
+    max-width: 330px;
+  }
+  .live-board .labside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    align-items: stretch;
+    gap: 10px;
+  }
+  .live-counter.panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 12px 14px;
+  }
+  .live-invite.panel {
+    display: grid;
+    grid-template-columns: minmax(68px, 105px) 1fr;
+    align-content: center;
+    gap: 3px 7px;
+    padding: 9px;
+  }
+  .live-invite h2 {
+    font-size: 16px;
+  }
+  .live-invite .qrZoom {
+    grid-area: 1/1/4/2;
+  }
+  .live-invite .btn {
+    font-size: 14px;
+    padding: 8px 7px;
+    min-height: 38px;
+    margin: 0;
+  }
+  .live-invite small {
+    font-size: 13px;
+  }
+  .live-actions > div {
+    gap: 12px;
+  }
+  .live-guest .look-pair.answered .panel:not(.look-material) {
+    order: -1;
+  }
+}
+@media (max-width: 640px) {
+  .live-board .labside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .live-board .live-invite {
+    grid-template-columns: 88px 1fr;
+    order: -1;
+  }
+  .live-count {
+    margin: 0;
+    font-size: 14px;
+  }
+  .live-count strong {
+    font-size: 24px;
+  }
+  .live-count .live-joined {
+    font-size: 14px;
+  }
+  .live-counter.panel {
+    display: grid;
+    grid-template-columns: 1fr 1.65fr;
+    gap: 8px 12px;
+  }
+  .live-counter > div:first-child span {
+    display: none;
+  }
+  .live-track {
+    grid-column: 1/-1;
+    height: 5px;
+  }
+  .live-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 9px 12px;
+    position: static;
+  }
+  .live-actions > div {
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .live-actions .text-btn,
+  .live-actions .btn {
+    font-size: 14px;
+    min-height: 40px;
+  }
+  .live-actions > div:first-child .text-btn {
+    min-height: 31px;
+  }
+  .live-actions .btn {
+    padding: 9px 12px;
+  }
+  .live-connect .live-signal,
+  .live-actions .live-signal {
+    font-size: 13px;
+  }
+  main.wrap:has(.live-guest) {
+    padding-top: 12px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  .live-client-top {
+    margin-bottom: 6px;
+  }
+  .live-client-top .live-signal {
+    padding: 4px 9px;
+  }
+  .live-guest .look-title {
+    margin: 6px 0 10px;
+  }
+  .live-guest .look-title h1 {
+    font-size: 20px;
+  }
+  .live-guest .look-steps {
+    display: none;
+  }
+  .live-guest .look-material,
+  .live-guest .look-choice.lab-form {
+    padding: 14px;
+  }
+  .live-guest .look-material > p {
+    line-height: 1.58;
+    margin-top: 8px;
+  }
+  .live-guest .look-material .change-caption {
+    padding: 8px 11px;
+  }
+  .live-guest .look-material .table-scroll {
+    margin-top: 8px;
+  }
+  .live-guest .look-table :is(th, td) {
+    padding-block: 6px;
+  }
+  .live-guest .look-choice .option {
+    padding: 9px 11px;
+    min-height: 48px;
+    font-size: 15px;
+  }
+  .live-guest .look-choice .choices {
+    gap: 8px;
+  }
+  .live-guest .look-choice .lab-actions {
+    border: 0;
+    padding: 0;
+    margin-top: 12px;
+  }
+  .live-guest .live-note {
+    margin-top: 9px;
+  }
+  .live-guest .live-result .ballot-row > div:first-child,
+  .live-projection .ballot-row > div:first-child {
+    font-size: 15px;
+    align-items: start;
+  }
+  .live-result .ballot-row em,
+  .live-projection .ballot-row em {
+    font-size: 14px;
+  }
+  .live-review .lesson h2 {
+    font-size: 17px;
+  }
+  .live-compare {
+    font-size: 14px;
+  }
+  .live-guest .look-pair {
+    gap: 12px;
+  }
+}
+@media (max-width: 375px) {
+  .live-actions .btn {
+    padding: 8px;
+  }
+  .live-actions .text-btn svg {
+    display: none;
+  }
+  .live-counter.panel {
+    grid-template-columns: auto 1fr;
+  }
+  .live-counter b,
+  .live-count,
+  .live-count .live-joined {
+    font-size: 13px;
+  }
+  .live-invite .btn svg {
+    display: none;
+  }
+}

@@ -31,7 +31,9 @@ python scripts/second.py M001 --lang zh --picks BCAAC
 
 ## Group sessions
 
-For projection share `https://jianhui12.github.io/ResearchDrills/?lang=zh#meet/M001` with the host, replacing the key and language. The corresponding participant URL ends in `#join/M001`. Hosts manually pool response codes. No live transmission or automatic voting is implied. Student worksheets omit answers. The host key contains spoilers. Never send a message to participants yourself.
+For a live meeting, give the facilitator `https://jianhui12.github.io/ResearchDrills/?lang=zh#meet/M001`, replacing the key and language. Have them click **开启实时组会 / Start live session** and keep that tab open. Participants scan the generated QR code or use **Copy join link**. Each room has a fresh link. A drill key by itself cannot identify a live room. Never invent the invitation, ask for response codes in live mode, or message participants yourself.
+
+The presenter sees submissions as they arrive. Lock the poll before discussing the distribution. Optionally invite a second vote on the same evidence, then advance. The switch count only includes people who voted both times. Reveal the explanations after step five, export aggregate CSV if wanted, then end the room. Chat alone cannot see votes. If WebRTC is blocked, suggest the [LAN package](https://github.com/jianhui12/ResearchDrills/releases/latest/download/ResearchDrills-LAN.zip) on a trusted local network. The offline slide option supports paper and legacy response codes. Student handouts omit answers. The host key contains spoilers.
 
 If facilitating in chat, use the same stages. Withhold the debrief until the facilitator asks to reveal it. Discuss disagreement before revealing answers. Do not rank learners.
 

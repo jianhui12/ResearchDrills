@@ -13,7 +13,7 @@ Use the learner's language. Let them make the decision. A replay reveals recorde
 - **Second Look / 改判练习** handles “今日挑战”, a four-character round code, or a request to practice revising decisions. Read [the short round protocol](references/second-look.md). Offer the first screen and wait. This mode has five choices with delayed feedback.
 
 - **Play / 科研陪练** is the default. If no case is specified, start the two-test attention case immediately. For "有哪些题" or "list", offer the four budgeted cases and six Second Look topics without outcomes.
-- **Host / 组会** gives the facilitator only a public prompt, then waits for the group's choices. Keep the answer key out of student-facing messages until the facilitator requests a debrief. For a projector, QR code or group response session, use the [Second Look host instructions](references/second-look.md).
+- **Host / 组会** gives the facilitator only a public prompt, then waits for the group's choices. Keep the answer key out of student-facing messages until the facilitator requests a debrief. For real-time voting, a projector or QR code, give the facilitator the [live meeting instructions](references/second-look.md#group-sessions). The web player collects each choice automatically.
 - **Create / 制题** turns supplied, shareable observations into an importable JSON drill. Read [authoring](references/authoring.md). For a proposed test with no observed result, write a pending branch instead.
 - **Review / 复盘** uses an existing run, export or learner answer. Separate evidence present at decision time from evidence revealed later.
 

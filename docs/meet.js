@@ -1,4 +1,4 @@
-// A presenter can pool five-choice slips. No requests, accounts or sockets.
+// Shared projector, QR and print helpers plus the legacy offline slip workflow.
 (function () {
   'use strict';
   const S = window.SecondLook,
@@ -30,12 +30,14 @@
       sessionStorage.setItem(roomID(key), JSON.stringify(session(key).slips));
     } catch {
       notify(
-        t('当前无法保存，刷新前请导出统计。', 'Storage unavailable. Export totals before reloading.')
+        t(
+          '当前无法保存，刷新前请导出统计。',
+          'Storage unavailable. Export totals before reloading.'
+        )
       );
     }
   }
-  function qr(key) {
-    const url = L.link(key, 'join');
+  function qr(key, url = L.link(key, 'join')) {
     if (images.has(url)) return images.get(url);
     const mat = window.qrcode(0, 'M');
     mat.addData(url, 'Byte');
@@ -46,6 +48,7 @@
       for (let x = 0; x < n; x++) if (mat.isDark(y, x)) patterns.push(`M${x} ${y}h1v1h-1Z`);
     }
     const svg = `<svg class="join-qr" viewBox="-4 -4 ${n + 8} ${n + 8}" width="${(n + 8) * 5}" height="${(n + 8) * 5}" role="img" aria-label="${t('扫码加入本题', 'Scan to join')}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect x="-4" y="-4" width="${n + 8}" height="${n + 8}" fill="white"/><path fill="#14132b" d="${patterns.join('')}"/></svg>`;
+    if (images.size >= 8) images.delete(images.keys().next().value);
     images.set(url, svg);
     return svg;
   }
@@ -56,7 +59,7 @@
  <span class="meeting-pill">${meet ? t('组会投屏', 'Presenter') : t('组会答题', 'Group response')}</span>
  <div class="tools">${meet ? btn('sheet', ic('download', 16) + t('讲义', 'Handouts'), 'text-btn') + (document.fullscreenEnabled ? btn('fullscreen', ic('expand', 18), 'icon-btn', '', `aria-label="${t('切换全屏', 'Toggle fullscreen')}"`) : '') : ''}
  ${btn('language', ic('globe', 17) + t('EN', '中文'), 'lang', '', `aria-label="${t('Switch to English', '切换至中文')}"`)}
- ${meet ? `<a class="text-btn minor" href="#looks">${ic('x', 18)}${t('退出', 'Exit')}</a>` : ''}</div></div></header>`;
+ ${meet ? `<a class="text-btn minor" href="#looks" ${RD.live?.activeHost() ? 'data-do="liveEnd"' : ''}>${ic('x', 18)}${t('退出', 'Exit')}</a>` : ''}</div></div></header>`;
   }
   function receipt(key) {
     const g = guest(key);
@@ -72,21 +75,22 @@
   }
   function invitation(key) {
     return `<aside class="panel invite">
- <h2>${t('扫码答题', 'Scan to answer')}</h2>
+ <h2>${t('离线投屏', 'Offline slides')}</h2>
  <button class="qrZoom" type="button" data-do="qrLarge" data-key="${key}" aria-label="${t('放大二维码', 'Enlarge QR code')}">${qr(key)}</button>
  <b>${key}</b>
  ${btn('copyJoin', ic('copy', 16) + t('复制参与链接', 'Copy join link'), 'btn', key)}
- <p>${t('各自完成五步，把答题码交给主持人。由主持人汇总。', 'Finish five steps independently and pass the code to the host for pooling.')}</p>
+ <p>${t('网络可用时，扫码独立完成五步后手动交码。', 'With internet access, scan to play independently and share codes manually.')}</p>
+ <a class="text-btn" href="${location.protocol === 'file:' ? L.link(key, 'meet') : '#meet/' + key}">${t('改用实时答题', 'Switch to live voting')}</a>
  </aside>`;
   }
-  function slide(d, i) {
+  function slide(d, i, counts = null) {
     const q = d.steps[i];
     return `<section class="panel projection">
  <div class="split"><div class="overline">${ic('layers', 17)} ${L.names()[i]} · ${i + 1} / 5</div>
  <span class="subtle">${i === 1 || i === 2 ? t('独立替换初始材料', 'Independent replacement for the baseline') : t('教学模拟', 'Simulation')}</span></div>
  <p>${h(q.context)}</p>${L.facts(q)}
  <h2>${h(q.question)}</h2>
- <div class="project-choices">${q.options.map((v, n) => `<div><b>${'ABC'[n]}</b><span>${h(v)}</span></div>`).join('')}</div>
+ ${counts ? distribution(q, counts, false) : `<div class="project-choices">${q.options.map((v, n) => `<div><b>${'ABC'[n]}</b><span>${h(v)}</span></div>`).join('')}</div>`}
  </section>`;
   }
   function distribution(q, bins, show) {
@@ -376,6 +380,19 @@
       document.exitFullscreen().catch(() => {});
   }
   Object.assign(RD, {
-    meeting: { guest, resetGuest, receipt, host, top, click, submit, onRoute, paper },
+    meeting: {
+      guest,
+      resetGuest,
+      receipt,
+      host,
+      top,
+      click,
+      submit,
+      onRoute,
+      paper,
+      qr,
+      slide,
+      distribution,
+    },
   });
 })();

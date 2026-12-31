@@ -37,7 +37,7 @@
        ${btn('language', ic('globe', 17) + t('EN', '中文'), 'lang', '', `aria-label="${t('Switch to English', '切换至中文')}"`)}
        ${link(repo, ic('github', 23) + '<span class="sr">GitHub</span>', 'gh-link')}</div></div></header>`;
   }
-  const footer = () => `<footer class="wrap site-foot"><span>ResearchDrills <b>v0.2.0</b></span>
+  const footer = () => `<footer class="wrap site-foot"><span>ResearchDrills <b>v0.3.0</b></span>
     <span class="${RD.isLocal() ? '' : 'hot'}">${ic('lock', 14)}${RD.isLocal() ? t('记录保存在此浏览器', 'Saved in this browser') : t('存储不可用，请及时导出', 'Storage unavailable. Export to keep your work.')}</span>
     ${btn('help', t('玩法说明', 'How to play'), 'text-btn')}${link(repo, 'GitHub ' + ic('ext', 14))}</footer>`;
   const entry = (c) =>
@@ -165,7 +165,7 @@
     const c = card(id);
     const item = db.past.find((x) => x.id === id);
     let body, title;
-    const extra = RD.looks.screen(page, id);
+    const extra = RD.live.screen(page, id) || RD.looks.screen(page, id);
     if (extra) {
       [body, title] = extra;
     } else if (page === 'play' && c) {
@@ -200,6 +200,7 @@
   }
   window.addEventListener('hashchange', () => {
     close();
+    RD.live.leave();
     RD.meeting.onRoute();
     Object.assign(v, { sel: '', route: '', filter: 'all' });
     draw(true);
@@ -209,6 +210,7 @@
     if (!target || target.disabled) return;
     const act = target.dataset.do,
       key = target.dataset.key;
+    if (RD.live.click(act, key, ev)) return;
     if (act === 'close') close();
     else if (act === 'help') help();
     else if (act === 'skill') skill();
@@ -216,7 +218,7 @@
       const value = document.getElementById('aiCase').value;
       RD.copy(window.SecondLook.valid(value) ? RD.looks.prompt(value) : prompt(card(value)));
     } else if (act === 'language') {
-      const form = document.querySelector('#belief, #conclude, #lookForm');
+      const form = document.querySelector('#belief, #conclude, #lookForm, #liveForm');
       const chosen = form?.querySelector('[name=pick]:checked')?.value;
       const confidence = form?.querySelector('[name=sure]:checked')?.value;
       const note = form?.querySelector('textarea')?.value;
@@ -247,6 +249,7 @@
   document.addEventListener('submit', (ev) => {
     ev.preventDefault();
     if (
+      !RD.live.submit(ev.target) &&
       !RD.looks.submit(ev.target, ev.submitter) &&
       !RD.meeting.submit(ev.target) &&
       !RD.playSubmit(ev.target)

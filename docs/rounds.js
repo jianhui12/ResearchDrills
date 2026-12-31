@@ -71,7 +71,11 @@
   const level = () =>
     t(['未标注', '没把握', '有些把握', '很有把握'], ['Unmarked', 'Unsure', 'Fairly sure', 'Very sure']);
   const link = (key, role = 'round') => site + '?lang=' + db.lang + '#' + role + '/' + key;
-  const presenter = (key, css = 'btn', label = t('组会投屏', 'Host a session')) =>
+  const presenter = (
+    key,
+    css = 'btn',
+    label = location.protocol === 'file:' ? t('组会投屏', 'Host a session') : t('实时组会', 'Host live')
+  ) =>
     `<a class="${css}" href="#meet/${key}">${ic('screen', 18)}${label}</a>`;
   const share = (key) =>
     btn('lookLink', ic('copy', 15) + t('复制同题链接', 'Share this round'), 'text-btn', key);
@@ -511,6 +515,7 @@
       names,
       progress,
       facts,
+      briefing,
       link,
       options,
       log,

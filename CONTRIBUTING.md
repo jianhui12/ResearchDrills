@@ -24,4 +24,10 @@ The [round families](skills/research-drills/references/second-look) have stable 
 - A changed estimate can preserve the recommendation. Include both meaningful changes and equivalent presentations. Compute each answer from visible evidence and test boundary cases.
 - Keep each update independent from the prior update. Check both languages for identical units, signs and complete denominators.
 - Changing an answer index, record order or selection rule would reinterpret saved sessions. Use a new versioned key scheme for breaking changes. Document corrections explicitly.
-- Run `node --test tests/engine.test.cjs tests/second.test.cjs` and `python -m unittest discover -s tests` with Node available. Check a generated student handout for spoilers. A URL to a round shares its key only. Do not attach raw participant codes to an issue.
+- Run `node --test tests/engine.test.cjs tests/second.test.cjs tests/room.test.cjs` and `python -m unittest discover -s tests` with Node available. Check a generated student handout for spoilers. Practice links share the key only. A live invitation also grants admission to its room. Keep invitations, browser identifiers, individual ballots and response codes out of issues.
+
+## Live sessions
+
+The static player and [LAN server](live/README.md) use the same decisions and transitions in `docs/room.js`. Only a host can advance a poll. Keep the first and second votes separate and include only matched voters in the change count. New transports should preserve the acknowledgment before showing success and keep aggregate distributions off participant screens until locking.
+
+Run `node --test tests/live.cjs` with Playwright and Chromium for a loopback-only meeting. Set `CHROME_PATH` for an installed browser. To test actual PeerJS connections, set `RD_LIVE_URL` to a static deployment of your build over HTTPS or localhost. This opt-in test opens a fresh room using public signalling. Avoid using a real group's invitation.
