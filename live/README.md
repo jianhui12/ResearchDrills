@@ -20,6 +20,8 @@ node live/serve.mjs --address 192.168.1.25 --port 8787 --open
 
 在组会电脑点「用自己的论文出题」。选择带文字层的 PDF、DOCX、TXT、Markdown，或粘贴正文。浏览器会生成五道题。核对原文、选项和参考答案后，点「开启扫码组会」。主持人可先导出含答案的 JSON 题组，供下次导入。原文件不离开主持人电脑，题面可能包含原句。局域网版不加密传输，务必使用可信网络。手机端逐题显示，揭晓时才收到参考答案。
 
+默认按本地规则出题。需要本机大模型时，先在有网环境准备好[本机千问启动器](https://github.com/jianhui12/ResearchDrills/tree/main/ai)。运行 `python -I -B local.py --no-browser` 后，在本机打开 `http://127.0.0.1:8787/?lang=zh#paper/local`。在线模型模式需要外网，由主持人填入个人 API Key 及授权。浏览器会直接将摘录发给所选模型，可能计费。
+
 ## 数据与限制
 
 - 仅在可信局域网使用。局域网版通过 HTTP 传输，无传输层加密。不要映射到公网。参与页面只需浏览器。限制在本机回环地址的主持端还有单独的控制凭据。
@@ -29,7 +31,7 @@ node live/serve.mjs --address 192.168.1.25 --port 8787 --open
 
 ## English quick start
 
-Select **Quiz from a paper** on the local presenter to draft questions from PDF, DOCX, plain text or Markdown. Review the draft and select **Start QR session**. The source file stays local. The approved quiz and answers travel over HTTP, so use a trusted network.
+Select **Quiz from a paper** on the local presenter to draft questions from PDF, DOCX, plain text or Markdown. Review the draft and select **Start QR session**. The source file stays local. Rules use no external model. The optional local Qwen helper requires the presenter origin on 127.0.0.1 at port 8787. Online AI requires internet access, your own key and consent to send excerpts to the selected provider. The approved quiz and answers travel over HTTP, so use a trusted network.
 
 Use this edition when the internet or WebRTC is unavailable. The presenting computer needs [Node.js 20+](https://nodejs.org/). Connect all devices to one trusted local network. Extract the archive, then double-click `Start-ResearchDrills.cmd` on Windows or run `node live/serve.mjs --lan --open` from the project root. Keep the terminal open. Switch the page to English, click **Start live session**, and project the QR code. Participants scan the QR or follow **Copy join link**. The computer’s loopback URL is for the host only.
 

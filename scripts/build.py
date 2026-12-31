@@ -99,7 +99,14 @@ def main():
         for path in sorted((WEB / "vendor" / "pdfjs").iterdir()):
             if path.is_file():
                 out.write(path, folder + "docs/vendor/pdfjs/" + path.name)
-    print("Built the offline player, LAN host and skill in dist/")
+    with ZipFile(DIST / "ResearchDrills-AI.zip", "w", ZIP_DEFLATED) as out:
+        folder = "ResearchDrills-AI/"
+        for file in ("README.md", "local.py"):
+            out.write(ROOT / "ai" / file, folder + file)
+        out.write(ROOT / "LICENSE", folder + "LICENSE")
+        launcher = (ROOT / "ai" / "Start-AI.cmd").read_text("ascii")
+        out.writestr(folder + "Start-AI.cmd", launcher.replace("\n", "\r\n"))
+    print("Built the offline player, LAN host, local AI launcher and skill in dist/")
 
 
 if __name__ == "__main__":

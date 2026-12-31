@@ -80,7 +80,7 @@ async function setup(t) {
   const start = async (key = 'B001') => {
     const address = new URL(base);
     address.searchParams.set('lang', 'zh');
-    address.searchParams.set('v', '0.5.0');
+    address.searchParams.set('v', '0.6.0');
     address.hash = 'meet/' + key + (process.env.RD_DIRECT ? '/direct' : '');
     const host = await open(address.href, 1366);
     await waitFor(host, '[data-do=liveStart]');

@@ -8,7 +8,7 @@ A new model beats the baseline by three points. A colleague notices that it trai
 
 [![Daily Second Look and four experiment challenges](assets/preview-en.png)](https://jianhui12.github.io/ResearchDrills/?lang=en)
 
-[**Try the training-log puzzle**](https://jianhui12.github.io/ResearchDrills/?lang=en#round/B001) · [**Quiz from a paper**](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=en#paper) · [**Host a cloud meeting**](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=en#meet/B001) · [Browse the library](https://jianhui12.github.io/ResearchDrills/?lang=en#looks)
+[**Try the training-log puzzle**](https://jianhui12.github.io/ResearchDrills/?lang=en#round/B001) · [**Generate an AI quiz from a paper**](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=en#paper/ai) · [**Host a cloud meeting**](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=en#meet/B001) · [Browse the library](https://jianhui12.github.io/ResearchDrills/?lang=en#looks)
 
 ## Second Look
 
@@ -29,11 +29,17 @@ These six topics are original teaching simulations. Each has eight records and t
 
 ## Run a journal club with your own paper
 
-1. [Open the paper reader](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=en#paper) on the presenting computer. Choose a text-based PDF, DOCX, Markdown or TXT file, paste key sections, or try the example.
-2. The browser selects passages and drafts five three-option questions about **the research question, design, finding, scope and next test**. Review the source sentence, page or paragraph, options and explanation. Replace a draft, edit the text or click a letter to set the key.
-3. Preview the slides. Export a reusable JSON quiz before refreshing if needed. It includes the answers. Confirm **Start QR session** to share. Participants scan once, follow each poll and receive the key only at debrief.
+| Method | Setup | Where excerpts go |
+| --- | --- | --- |
+| [Online AI](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=en#paper/ai) | Choose DeepSeek Flash or Qwen Plus (Beijing), enter a personal API key and authorize the request | Your browser contacts the chosen provider directly. Charges may apply. |
+| [Local Qwen](ai/README.md) | On Windows x64 with Python 3.10+, extract the [launcher](https://github.com/jianhui12/ResearchDrills/releases/latest/download/ResearchDrills-AI.zip) and run `Start-AI.cmd`. First download is about 2.5 GB. | Qwen3 4B on the presenting computer, no key required |
+| [Local rules](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=en#paper) | No setup required. You can switch to AI from a draft. | Your browser |
 
-Default generation uses local rules and needs no API key. To use GPT or Claude, copy the instructions for a whole quiz, supply material you can share in your chat and import the JSON. A single question can be rewritten separately with its source passage. Compatible browsers with an installed on-device model may also offer a local rewrite. The website does not send a document to a third-party AI service.
+1. Choose a text-based PDF, DOCX, Markdown or TXT file, paste text, or try the example. In AI mode, choosing the file starts generation. Enable **Review excerpts before generating** to exclude selected passages first.
+2. Review five questions about **the research question, design, finding, scope and next test**. Check each quoted sentence, page, calculation and answer. Model output can be wrong. Regenerate one question, undo, edit the text or click a letter to set the key.
+3. Preview the slides. Export a reusable JSON quiz before refreshing if needed. It includes the answers. Confirm **Start QR session** to share. Participants scan once and receive the key at debrief.
+
+Use a dedicated API key with spending limits. Only authorize excerpts you can share. The key is held in page memory and cleared when you leave the editor or switch providers. The meeting server receives neither the key nor the original file. If generation fails, choose to retry or use rules. Manual GPT and Claude quiz import remains available.
 
 The file stays on the presenting device. Check the draft for personal or unpublished passages before sharing. PDF and DOCX files can be up to 25 MB, plain text up to 3 MB. The reader processes the first 120 PDF pages and up to about 440,000 characters. Run OCR on scanned documents first. Tables, formulas and columns may need correction. Paste selected passages if extraction is poor. The editor holds the draft in memory. Save it before refreshing. The [LAN edition](live/README.md) also supports paper rooms.
 

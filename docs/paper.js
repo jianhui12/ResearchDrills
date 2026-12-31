@@ -26,8 +26,179 @@
      ${btn('language', ic('globe', 17) + t('EN', '中文'), 'lang', '', 'aria-label="' + t('Switch to English', '切换至中文') + '"')}</div>
      </div></header>`;
   }
+  const A = PaperModel;
+  const modelRoute = () =>
+    location.hash === '#paper/local' ? 'local' : location.hash === '#paper/ai' ? 'deepseek' : '';
+  let model = modelRoute(),
+    lastModel = model || 'deepseek',
+    apiKey = '',
+    allowed = false,
+    inspect = false,
+    pending = null,
+    excluded = new Set(),
+    prior = null;
+  const localModel = () => model === 'local';
+  const engineName = () =>
+    localModel()
+      ? t('本机千问 · Qwen3 4B', 'Local Qwen3 4B')
+      : model === 'qwen'
+        ? t('通义千问 · Qwen Plus', 'Qwen Plus')
+        : model === 'deepseek'
+          ? 'DeepSeek Flash'
+          : t('本地规则', 'Local rules');
+  function forgetKey() {
+    apiKey = '';
+    allowed = false;
+    const input = document.getElementById('paperKey');
+    if (input) input.value = '';
+  }
+  function setModel(next) {
+    if (next === model || !['', 'deepseek', 'qwen', 'local'].includes(next)) return;
+    forgetKey();
+    model = next;
+    if (next) lastModel = next;
+    failure = '';
+    const dest = next === 'local' ? '#paper/local' : next ? '#paper/ai' : '#paper';
+    if (location.hash !== dest) {
+      try {
+        history.replaceState(null, '', dest);
+      } catch {}
+    }
+    RD.draw();
+  }
+  function modelPanel() {
+    const aiMode = !!model;
+    const local = localModel();
+    const name = engineName();
+    const keys =
+      model === 'qwen'
+        ? 'https://bailian.console.aliyun.com/?tab=model#/api-key'
+        : 'https://platform.deepseek.com/api_keys';
+    const options = [
+      ['deepseek', 'DeepSeek Flash'],
+      ['qwen', t('通义千问 · Qwen Plus（北京）', 'Qwen Plus · Beijing')],
+      ['local', t('本机千问 · 免 API Key', 'Local Qwen · no API key')],
+    ];
+    return `<section class="panel paper-setup" aria-label="${t('出题设置', 'Generation settings')}">
+    <div class="paper-engines" role="group" aria-label="${t('出题方式', 'Generation method')}">
+    ${btn('paperEngine', ic('spark', 17) + t('AI 自动出题', 'AI questions'), 'text-btn', 'ai', `aria-pressed="${aiMode}"`)}
+    ${btn('paperEngine', t('本地规则', 'Local rules'), 'text-btn', 'rules', `aria-pressed="${!aiMode}"`)}
+    </div>
+    ${
+      aiMode
+        ? `<div class="paper-config">
+      <label class="sr" for="paperModel">${t('选择出题模型', 'Choose a model')}</label>
+      <select id="paperModel">${options.map(([id, label]) => `<option value="${id}" ${id === model ? 'selected' : ''}>${label}</option>`).join('')}</select>
+      ${
+        local
+          ? `<div class="paper-setup-note"><strong>${t('本机运行，原文不出电脑', 'Runs on the presenter’s computer')}</strong>
+        <p>${t('先启动电脑上的 Start-AI.cmd，再选择论文。浏览器如有提示，请允许连接本机。', 'Start Start-AI.cmd before choosing a file. Allow local network access if prompted.')}</p>
+        <a href="https://github.com/jianhui12/ResearchDrills/releases/latest/download/ResearchDrills-AI.zip" target="_blank" rel="noopener noreferrer">${t('下载启动器', 'Get launcher')}</a> · Windows x64 · ${t('首次约 2.5 GB', '~2.5 GB on first use')}</div>`
+          : `<div class="paper-key-head"><label for="paperKey">API Key</label>
+        ${btn('paperForget', t('清除密钥', 'Clear key'), 'text-btn', '', apiKey ? '' : 'hidden')}
+        <a href="${keys}" target="_blank" rel="noopener noreferrer">${t('获取密钥', 'Get key')}${ic('ext', 14)}</a></div>
+        <input type="password" id="paperKey" maxlength="300" autocomplete="off" data-lpignore="true" data-1p-ignore="true" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${t('仅在本页使用，不保存', 'Used in this tab only')}" aria-describedby="paperScope">
+        <label class="paper-check" id="paperScope"><input type="checkbox" id="paperConsent" ${allowed ? 'checked' : ''}><span>${t(`允许本页把论文摘录直发给 ${name}，按我的账户计费。`, `Allow this page to send excerpts directly to ${name}. My provider may charge me.`)}</span></label>`
+      }
+      <label class="paper-check"><input type="checkbox" id="paperInspect" ${inspect ? 'checked' : ''}><span>${t('生成前先核对摘录', 'Review excerpts before generating')}</span></label>
+      </div>`
+        : `<div class="paper-setup-note"><strong>${t('在浏览器中按规则出题', 'Draft with local rules')}</strong>
+      <p>${t('不调用模型，无需密钥。想让 AI 理解论文并设计题目，可切换到「AI 自动出题」。', 'Works without a model or key. Choose AI questions for model-generated prompts and distractors.')}</p></div>`
+    }
+    </section>`;
+  }
+  function waitingPanel() {
+    const { ev, meta } = pending;
+    const rows = model ? safeRows(ev) : [];
+    const count = rows.filter((r) => !excluded.has(r.index)).length;
+    return `<div class="paper-ready">
+      ${hint('check', t('论文已读取', 'Paper is ready'))}
+      <h2>${h(ev.title)}</h2><p>${h(meta)}</p>
+      ${
+        model
+          ? `<details class="paper-passages" ${inspect ? 'open' : ''}><summary><span id="paperIncluded">${selectionText(count, rows.length)}</span></summary>
+      <p>${t('取消勾选即可排除不想发给模型的内容。至少保留三条。', 'Uncheck passages to exclude them from AI requests. Keep at least three.')}</p>
+      <ol>${rows.map((r) => `<li><label><input type="checkbox" data-paper-source="${r.index}" ${excluded.has(r.index) ? '' : 'checked'}><span><b>${h(r.ref)}</b>${h(r.text)}</span></label></li>`).join('')}</ol></details>`
+          : ''
+      }
+      <div class="actions">${btn('paperRetry', ic('spark', 17) + (model ? t('用 AI 生成 5 道题', 'Generate 5 with AI') : t('用规则生成 5 道题', 'Draft 5 with rules')), 'btn primary')}
+      ${btn('paperDiscard', prior ? t('返回原题组', 'Return to draft') : t('更换论文', 'Change paper'), 'text-btn')}</div>
+      ${model ? btn('paperUseRules', t('改用本地规则出题', 'Draft with local rules instead'), 'text-btn') : ''}
+    </div>`;
+  }
+  function selectionText(count, total) {
+    return t(
+      `核对摘录 · 已选 ${count} / ${total} 条`,
+      `Review excerpts · ${count} / ${total} selected`
+    );
+  }
+  function safeRows(ev) {
+    try {
+      return A.excerpts(ev, model);
+    } catch {
+      return [];
+    }
+  }
   function message(code) {
     const messages = {
+      aiRows: t('请至少勾选三条原文摘录。', 'Select at least three excerpts.'),
+      aiAuth: t(
+        '请填写所选模型的有效 API Key，并确认账户有调用权限。',
+        'Use an API key with access to the selected model.'
+      ),
+      aiConsent: t(
+        '请确认可以把摘录发送给所选模型。也可以选择本机千问或本地规则。',
+        'Allow this provider to process excerpts, or choose local Qwen or rules.'
+      ),
+      aiBalance: t(
+        '模型账户余额不足。可检查账户或选用本机千问。',
+        'Check the model account balance or use local Qwen.'
+      ),
+      aiRate: t(
+        '模型额度已用完或请求过快，请稍后再试。',
+        'Provider rate or quota limit reached. Try again later.'
+      ),
+      aiBusy: t('模型服务暂时不可用，请稍后再试。', 'The model is unavailable. Try again later.'),
+      aiProvider: t(
+        '请确认 API Key 所属的服务和地域，或更换模型。',
+        'Check the model, API account and region, or change providers.'
+      ),
+      aiOffline: t(
+        '尚未连接本机千问。请在这台电脑上运行 Start-AI.cmd，允许浏览器访问本地网络后重试。',
+        'Run Start-AI.cmd on this computer, allow local network access, and retry.'
+      ),
+      aiLocal: t(
+        '本机千问未能完成出题。请检查启动器和可用内存后重试。',
+        'Check your local launcher and available memory, then retry.'
+      ),
+      aiNetwork: t(
+        '浏览器无法连接模型服务。请检查网络或更换模型。',
+        'Unable to reach the provider from this browser. Check the connection or change models.'
+      ),
+      aiRunning: t(
+        '本机千问正在处理另一份材料，请稍后再试。',
+        'Local Qwen is busy with another request. Try again shortly.'
+      ),
+      aiSource: t(
+        '模型引用了无效的原句或反复引用同一句，未采用该结果。请重试或补充材料。',
+        'The model cited an unknown excerpt or reused too few sources. Retry or add material.'
+      ),
+      aiFormat: t(
+        '模型没有返回符合要求的完整题目，请重试。',
+        'The model returned incomplete or invalid questions. Try again.'
+      ),
+      aiLength: t(
+        '模型输出被截断，请重试或粘贴核心段落。',
+        'The output was cut short. Retry or paste only key passages.'
+      ),
+      aiTimeout: t(
+        '模型响应超时，未自动重试。请检查服务后再试。',
+        'The model timed out. No automatic retry was sent.'
+      ),
+      aiSame: t(
+        '模型返回了相同的题目，已保留原题。',
+        'The model repeated the current question. The original was kept.'
+      ),
       empty: t(
         '没有可读的正文。请上传其他文件或粘贴文字。',
         'No readable text. Choose another file or paste text.'
@@ -110,22 +281,27 @@
     const text = tab === 'paste';
     const example = G.examples[db.lang].split('\n')[0];
     const upload = `<section class="panel paper-input">
-      <div class="paper-tabs">${tabButton('file', hint('upload', t('上传论文', 'Upload paper')))}${tabButton('paste', hint('note', t('粘贴正文', 'Paste text')))}</div>
+      ${
+        pending
+          ? waitingPanel()
+          : `<div class="paper-tabs">${tabButton('file', hint('upload', t('上传论文', 'Upload paper')))}${tabButton('paste', hint('note', t('粘贴正文', 'Paste text')))}</div>
       ${
         text
           ? `<div class="paper-paste"><label for="paperText">${t('粘贴摘要、方法和主要结果', 'Paste the abstract, methods and main findings')}</label>
         <textarea id="paperText" rows="8" maxlength="440000" placeholder="${t('尽量保留研究对象、对照条件、数据和局限。', 'Include the study population, controls, results and limitations.')}">${h(raw)}</textarea>
         <div class="split"><small id="paperLength">${raw.length.toLocaleString()} ${t('字', 'characters')}</small>
-        ${btn('paperGenerate', ic('spark', 18) + t('生成 5 道题', 'Generate 5 questions'), 'btn primary')}</div></div>`
+        ${btn('paperGenerate', ic('spark', 18) + (model ? (inspect ? t('提取摘录', 'Review excerpts') : t('AI 生成 5 道题', 'Generate 5 with AI')) : t('生成 5 道题', 'Generate 5 questions')), 'btn primary')}</div></div>`
           : `<div class="paper-upload" id="paperDrop"><div class="paper-doc" aria-hidden="true">${ic('book', 35)}<span>${ic('spark', 16)}</span></div>
         <h2>${t('把论文拖到这里', 'Drop your paper here')}</h2>
         <p>PDF · DOCX · TXT · Markdown <span>≤ 25 MB</span></p>
-        ${btn('paperChoose', ic('upload', 18) + t('选择文件并出题', 'Choose file and generate'), 'btn primary')}
+        ${btn('paperChoose', ic('upload', 18) + (model ? (inspect ? t('选择文件并提取摘录', 'Choose file and review') : t('选择论文，AI 自动出题', 'Choose paper for AI')) : t('选择文件并出题', 'Choose file and generate')), 'btn primary')}
         <input type="file" id="paperFile" accept=".pdf,.docx,.txt,.md,.markdown" hidden>
         <small>${t('可复制文字的 PDF，最多读取 120 页。', 'Up to 120 PDF pages with selectable text.')}</small></div>`
       }
+      `
+      }
       ${errorBox()}
-      <div class="paper-privacy">${ic('lock', 19)}<div><b>${t('文件留在本机', 'Files stay on this device')}</b><p>${t('浏览器提取关键句并按规则出题。只有确认开房后，组员才能看到你审核的内容。', 'Your browser selects passages and builds a draft using local rules. Only the reviewed content is shared when you start a session.')}</p></div></div>
+      <div class="paper-privacy">${ic('lock', 19)}<div><b>${model && !localModel() ? t('只发送选中的原文摘录', 'Only selected excerpts are sent') : t('原始文件留在本机', 'Files stay on this device')}</b><p>${model ? (localModel() ? t('本机千问读取摘录，生成问题、选项和解析。首次出题可能需要几分钟。', 'Local Qwen drafts questions, choices and explanations. Allow a few minutes on first use.') : t('浏览器直接请求模型，原文件和密钥不会传给组会服务器。请确认摘录可分享。', 'Your browser contacts the model directly. The meeting server receives neither the file nor the key. Check that excerpts can be shared.')) : t('浏览器按规则出题。确认开房后，组员才能看到你审核的内容。', 'Drafted with local rules. Share the reviewed questions only when you start a session.')}</p></div></div>
       </section>`;
     return `<section class="paper-wrap">
       <div class="paper-head"><div><h1>${t('用自己的论文出题', 'Quiz from a paper')}</h1>
@@ -133,17 +309,18 @@
         ${btn('paperImport', ic('download', 16) + t('导入题组', 'Import quiz'), 'btn')}</div>
       <div class="paper-entry">${upload}
        <aside class="paper-aside">
+       ${modelPanel()}
        <section class="paper-example">
         <div class="paper-example-top">${hint('flask', t('教学示例', 'EXAMPLE STUDY'))}<span>5 ${t('题', 'questions')}</span></div>
         <h2>${h(example)}</h2>
         <div class="paper-chart" aria-label="${t('一周后的回忆率', 'Recall after one week')}">
         <p>${t('一周后的回忆率', 'Recall after one week')}</p>
         ${[52, 68].map((n, i) => `<div><span>${i ? t('主动回想', 'Retrieval') : t('重复阅读', 'Rereading')}</span><i style="width:${n}%"></i><b>${n}%</b></div>`).join('')}</div>
-        ${btn('paperExample', ic('play', 17) + t('用示例体验', 'Try the example'), 'btn lime')}</section>
-       <section class="panel paper-more"><h3>${ic('spark', 19)}${t('用 GPT 或 Claude 制题', 'Draft with GPT or Claude')}</h3>
-       <p>${t('复制制题要求，让 AI 生成可导入的题组。', 'Copy the instructions to produce an importable quiz with your assistant.')}</p>
-       ${btn('paperPrompt', ic('copy', 16) + t('复制制题指令', 'Copy instructions'), 'text-btn')}</section>
+        ${btn('paperExample', ic('play', 17) + (model ? t('用 AI 试做示例', 'Try example with AI') : t('用示例体验', 'Try the example')), 'btn lime', '', pending ? 'disabled' : '')}</section>
        </aside></div>
+       <div class="paper-other"><span>${t('使用 GPT 或 Claude？', 'Using GPT or Claude?')}</span>
+       ${btn('paperPrompt', ic('copy', 16) + t('复制制题指令', 'Copy quiz prompt'), 'text-btn')}
+       <span>${t('也可导入已有的 JSON 题组。', 'You can also import a saved JSON quiz.')}</span></div>
     </section>`;
   }
   const control = (name, label, value, rows = 1, idx = '') => {
@@ -157,14 +334,39 @@
       ? `<label class="paper-field" for="paper-${shortName}"><span>${label}</span>${field}</label>`
       : field;
   };
+  function checks(q) {
+    if (!session?.generated) return '';
+    const tips = {
+      threshold: t(
+        '请核对“高于、低于、至少”等限定词和数值的对应关系。',
+        'Check bounds such as “less than” or “at least” against the reported values.'
+      ),
+      numbers: t(
+        '题目、参考答案或解析中有原句未直接给出的数字，请复算并核对单位。',
+        'Some numbers in the question, key or explanation are not literal source values. Check the calculation and units.'
+      ),
+      purpose: t(
+        '这句原文可能只交代了研究目的或测试方法。请核对论文是否报告了题中所说的效果。',
+        'This passage may only describe a goal or test. Check that the paper actually reports the stated outcome.'
+      ),
+      causal: t(
+        '原句涉及相关性。请检查研究设计能否支持因果判断。',
+        'The source mentions association. Check whether the design supports a causal conclusion.'
+      ),
+    };
+    return A.flags(q)
+      .map((id) => `<p>${ic('info', 16)}<span>${tips[id]}</span></p>`)
+      .join('');
+  }
   function editor(q) {
     const { lang } = db;
     return `<div class="paper-current">
       <div class="paper-current-head"><h2>${h(P.labels(lang)[selected])}</h2>
-      <div>${q.source ? btn('paperAI', ic('spark', 16) + t('AI 改写', 'AI rewrite'), 'text-btn') : ''}
-      ${session.ev ? btn('paperSwap', ic('reset', 16) + t('换一道', 'Replace'), 'text-btn') : ''}
+      <div>${session.generator ? btn('paperNewAI', ic('spark', 16) + t('AI 换题', 'Regenerate'), 'text-btn') : q.source ? btn('paperAI', ic('spark', 16) + t('AI 改写', 'AI rewrite'), 'text-btn') : ''}
+      ${session.ev && !session.generator ? btn('paperSwap', ic('reset', 16) + t('换一道', 'Replace'), 'text-btn') : ''}
       ${session.undo[selected] ? btn('paperUndo', t('撤销替换', 'Undo'), 'text-btn') : ''}</div></div>
-      ${q.source ? `<details class="paper-source" open><summary>${ic('book', 16)}${t('原文依据', 'Source passage')} · ${h(q.ref)} <small>${t('仅主持人', 'Private')}</small></summary><p>${h(q.source)}</p></details>` : ''}
+      ${q.source ? `<details class="paper-source" ${session.generated ? '' : 'open'}><summary>${ic('book', 16)}${t('原文依据', 'Source passage')} · ${h(q.ref)} <small>${session.generated ? t('核对原句', 'Check original') : t('仅主持人', 'Private')}</small></summary><p>${h(q.source)}</p></details>` : ''}
+      ${session.generated ? `<div class="paper-checks">${checks(q)}</div>` : ''}
       ${control('context', t('给组员看的材料', 'Evidence shown to the group'), q.context, 2)}
       ${control('question', t('题目', 'Question'), q.question, 2)}
       <fieldset class="paper-answers"><legend>${t('选项 · 点字母指定参考答案', 'Options · select the letter of the key')}</legend>
@@ -188,8 +390,8 @@
     const label = P.labels(db.lang);
     return `<section class="paper-wrap paper-review">
       <div class="paper-head"><div><h1>${t('核对组会题目', 'Review the quiz')}</h1>
-        <p>${h(meta)}${session.demo ? t(' · 模拟研究', ' · Simulated study') : ''}</p></div>
-        <div class="actions">${btn('paperReset', t('重新导入', 'Start over'), 'text-btn minor')}
+        <p>${session.generated ? `<b class="paper-ai-badge">${ic('spark', 16)}${h(session.generated)}</b> ` : ''}${h(meta)}${session.demo ? t(' · 模拟研究', ' · Simulated study') : ''}</p></div>
+        <div class="actions">${session.ev && !session.generator ? btn('paperUpgrade', ic('spark', 16) + t('用 AI 重新出题', 'Redraft with AI'), 'text-btn') : ''}${btn('paperReset', t('重新导入', 'Start over'), 'text-btn minor')}
         ${btn('paperSave', ic('download', 16) + t('导出题组', 'Export quiz'), 'btn')}
         ${btn('paperHost', ic('screen', 18) + t('开启扫码组会', 'Start QR session'), 'btn primary')}</div></div>
       ${session.clipped ? `<p class="paper-warning">${t('篇幅过长，仅使用前段内容。可改为粘贴重点章节。', 'Only the first section was processed. Paste selected sections to change the scope.')}</p>` : ''}
@@ -198,9 +400,9 @@
         <aside class="paper-rail">
         <section class="panel">
         ${control('title', t('投屏标题', 'Meeting title'), draft.title, 2)}
-        <nav aria-label="${t('五道题', 'Five questions')}">${label.map((name, i) => `<button type="button" data-do="paperStep" data-key="${i}" aria-label="${h(name)}" aria-current="${i === selected ? 'step' : 'false'}"><b>${i + 1}</b><span>${h(name)}</span>${session.edited[i] ? ic('pencil', 15) : ''}</button>`).join('')}</nav>
+        <nav aria-label="${t('五道题', 'Five questions')}">${label.map((name, i) => `<button type="button" data-do="paperStep" data-key="${i}" aria-label="${h(name)}" aria-current="${i === selected ? 'step' : 'false'}"><b>${i + 1}</b><span>${h(name)}</span>${session.generated ? `<i class="paper-flag" title="${t('建议核对', 'Check evidence')}" ${A.flags(draft.steps[i]).length ? '' : 'hidden'}>!</i>` : ''}${session.edited[i] ? ic('pencil', 15) : ''}</button>`).join('')}</nav>
         </section>
-        <p>${ic('info', 16)}${t('请核对选项、数字和原文位置。复盘时展示参考答案。离开前可导出题组，刷新会清空草稿。', 'Check the choices, numbers and references. Answers appear at debrief. Export the quiz before refreshing to keep a copy.')}</p>
+        <p>${ic('info', 16)}${session.generated ? t('AI 生成初稿，可能误读原文。', 'AI drafts can misread the source. ') : ''}${t('请核对选项、数字和原文位置。复盘时展示参考答案。离开前可导出题组，刷新会清空草稿。', 'Check the choices, numbers and references. Answers appear at debrief. Export the quiz before refreshing to keep a copy.')}</p>
         </aside>
         <section><div class="panel paper-work">
         <div class="paper-mode"><b>${t('第 ', 'Question ')}${selected + 1} / 5</b>
@@ -225,14 +427,14 @@
       ];
     if (task)
       return [
-        `<section class="panel receipt paper-busy" role="status"><div class="paper-pulse">${ic('book', 32)}</div><h1>${h(task.label)}</h1><p id="paperProgress">${t('请保持页面打开。', 'Keep this tab open.')}</p>${btn('paperCancel', t('取消', 'Cancel'), 'btn')}</section>`,
+        `<section class="panel receipt paper-busy" role="status"><div class="paper-pulse">${ic('book', 32)}</div><h1>${h(task.label)}</h1><p id="paperProgress">${h(progressText())}</p>${task.engine ? `<p class="paper-wait-note">${task.local ? t('正在用本机 CPU 推理，可能需要几分钟。请保持启动器和页面打开。', 'Running on this CPU. Keep the launcher and page open for a few minutes.') : t('正在等待模型返回题目。取消后服务商仍可能按已生成内容计费。', 'Waiting for the provider. Cancelling may still incur charges.')}</p>` : ''}${btn('paperCancel', t('取消', 'Cancel'), 'btn')}</section>`,
         title,
       ];
     return [session ? review() : entry(), title];
   }
   function startJob(label) {
     task?.controller.abort();
-    task = { label, controller: new AbortController() };
+    task = { label, lang: db.lang, controller: new AbortController() };
     failure = '';
     RD.draw(true);
     return task;
@@ -252,6 +454,12 @@
   }
   function setDraft(draft, meta, ev = null, source = null, demo = false) {
     P.clean(draft);
+    pending = null;
+    prior = null;
+    if (!ev) {
+      forgetKey();
+      excluded.clear();
+    }
     session = {
       draft,
       meta,
@@ -269,9 +477,110 @@
     tab = 'file';
     failure = '';
   }
+  function finishJob(job) {
+    if (task !== job) return;
+    task = null;
+    RD.draw(true);
+    if (failure && !session) {
+      if (failure === message('aiAuth'))
+        document.getElementById('paperKey')?.focus({ preventScroll: true });
+      document.getElementById('paperError')?.scrollIntoView({ block: 'nearest' });
+    }
+  }
+  function readyForModel() {
+    if (!model || localModel()) return true;
+    if (!A.validKey(apiKey)) {
+      failure = message('aiAuth');
+      return false;
+    }
+    if (!allowed) {
+      failure = message('aiConsent');
+      return false;
+    }
+    return true;
+  }
+  function progressText() {
+    if (!task?.engine) return t('请保持页面打开。', 'Keep this tab open.');
+    const time = Math.floor((Date.now() - task.started) / 1000);
+    return `${task.engine} · ${task.count} ${t('条摘录', 'excerpts')} · ${time} s`;
+  }
+  async function modelSteps(job, ev, slot) {
+    const rows = A.excerpts(ev, model).filter((r) => !excluded.has(r.index));
+    if (rows.length < 3) throw Error('aiRows');
+    job.label =
+      slot === undefined
+        ? t('AI 正在生成五道组会题', 'Drafting five questions with AI')
+        : t('AI 正在为本题换个角度', 'Drafting a new question');
+    job.engine = engineName();
+    job.count = rows.length;
+    job.started = Date.now();
+    job.local = localModel();
+    RD.draw(true);
+    const tick = setInterval(() => {
+      const el = document.getElementById('paperProgress');
+      if (el && task === job) el.textContent = progressText();
+    }, 1000);
+    try {
+      return await A.generate({
+        id: model,
+        key: apiKey,
+        allowed,
+        lang: job.lang,
+        rows,
+        slot,
+        avoid: slot === undefined ? undefined : session.draft.steps[slot],
+        signal: job.controller.signal,
+      });
+    } finally {
+      clearInterval(tick);
+    }
+  }
+  async function makeDraft(job) {
+    const { ev, meta, clipped, sample } = pending;
+    if (!readyForModel()) return;
+    const via = model;
+    const deck = via
+      ? { title: ev.title, steps: await modelSteps(job, ev) }
+      : G.draft(ev, job.lang);
+    if (task !== job || !here()) return;
+    setDraft(deck, meta, ev, { clipped }, sample);
+    session.generator = via;
+    session.generated = via ? engineName() : '';
+  }
+  async function retry() {
+    if (task || !pending) return;
+    const job = startJob(t('正在准备题组', 'Preparing the quiz'));
+    try {
+      await makeDraft(job);
+    } catch (e) {
+      if (task === job) failure = message(e.message);
+    } finally {
+      finishJob(job);
+    }
+  }
+  async function another() {
+    if (task || !session?.generator || !session.ev) return;
+    if (!readyForModel()) {
+      report('aiAuth');
+      return;
+    }
+    const job = startJob(t('正在准备摘录', 'Preparing excerpts'));
+    const prior = session.draft.steps[selected];
+    try {
+      const [q] = await modelSteps(job, session.ev, selected);
+      if (task !== job || !here()) return;
+      if (q.question === prior.question) throw Error('aiSame');
+      replace(q);
+    } catch (e) {
+      if (task === job)
+        failure = message(e.message) + t(' 原题仍在。', ' Your original question is unchanged.');
+    } finally {
+      finishJob(job);
+    }
+  }
   async function readSource(file, sample = false) {
-    if (task) return;
-    const job = startJob(t('正在从论文出题', 'Drafting questions'));
+    if (task || pending) return;
+    const job = startJob(t('正在本机读取论文', 'Reading the paper locally'));
     try {
       const source = file
         ? await S.read(
@@ -286,24 +595,24 @@
             },
             job.controller.signal
           )
-        : S.fromText(sample ? G.examples[db.lang] : raw);
+        : S.fromText(sample ? G.examples[job.lang] : raw);
       if (task !== job || !here()) return;
-      const ev = G.evidence(source, db.lang);
-      const deck = G.draft(ev, db.lang);
+      const ev = G.evidence(source, job.lang);
       const n = source.count;
       const meta =
         (source.kind === 'pdf'
           ? t(`PDF · ${n} 页`, `PDF · ${n} pages`)
           : t(`正文 · ${n} 段`, `Text · ${n} paragraphs`)) +
         t(` · ${ev.records.length} 条候选原句`, ` · ${ev.records.length} source sentences`);
-      setDraft(deck, meta, ev, source, sample);
+      excluded.clear();
+      pending = { ev, meta, clipped: source.clipped, sample };
+      raw = '';
+      if (model && inspect) return;
+      await makeDraft(job);
     } catch (e) {
       if (task === job) failure = message(e.message);
     } finally {
-      if (task === job) {
-        task = null;
-        RD.draw(true);
-      }
+      finishJob(job);
     }
   }
   function validate() {
@@ -332,7 +641,7 @@
       t('准备好投屏了吗？', 'Ready to present?'),
       `<p>${t('开房后，持有邀请链接的人可以逐题查看标题、材料、问题和选项。揭晓时会显示参考答案、解析和出处。', 'People with your invite can see the title, evidence, questions and options one step at a time. Debrief reveals answers, explanations and citations.')}</p>
        <p>${W.cloud ? t('题组在本机加密后发送，分享链接内含读取密钥。云端暂存匿名选择，房间最多开放两小时。', 'The quiz is encrypted on this device. The invitation contains its reading key. The service holds anonymous votes for a session lasting up to two hours.') : t('局域网通过 HTTP 明文传输。请仅在可信网络内分享。', 'LAN mode uses unencrypted HTTP. Use a trusted local network.')}</p>
-       <p>${t('原始文件和备课区的原文依据不上传。题面可能含原句，请先确认可以分享。', 'Your original file and private evidence notes stay here. Confirm the selected passages can be shared.')}</p>
+       <p>${t('原始文件不会发送到组会服务器。题目材料可能直接引用原句，请确认可以分享。', 'Your original file is never sent to the meeting server. Confirm that included excerpts can be shared.')}</p>
        <div class="actions">${btn('close', t('继续核对', 'Review further'), 'btn')}${btn('paperPublish', t('确认并生成二维码', 'Confirm and create QR'), 'btn primary')}</div>`
     );
   }
@@ -346,6 +655,7 @@
       if (task !== job || !here()) return;
       task = null;
       RD.live.presentPaper(packed);
+      forgetKey();
       session = null;
     } catch (e) {
       if (task === job || (task === null && here())) {
@@ -561,6 +871,57 @@
     )
       return true;
     switch (action) {
+      case 'paperUpgrade':
+        if (!session?.ev) break;
+        prior = session;
+        pending = {
+          ev: session.ev,
+          meta: session.meta,
+          clipped: session.clipped,
+          sample: session.demo,
+        };
+        session = null;
+        failure = '';
+        preview = false;
+        if (!model) setModel(lastModel);
+        RD.draw(true);
+        break;
+      case 'paperEngine':
+        setModel(key === 'rules' ? '' : lastModel);
+        break;
+      case 'paperForget':
+        forgetKey();
+        failure = '';
+        RD.draw();
+        document.getElementById('paperKey')?.focus();
+        break;
+      case 'paperDiscard':
+        pending = null;
+        session = prior;
+        prior = null;
+        if (!session) excluded.clear();
+        if (session) {
+          forgetKey();
+          model = '';
+          try {
+            history.replaceState(null, '', '#paper');
+          } catch {}
+        }
+
+        failure = '';
+        raw = '';
+        RD.draw();
+        break;
+      case 'paperRetry':
+        void retry();
+        break;
+      case 'paperUseRules':
+        setModel('');
+        void retry();
+        break;
+      case 'paperNewAI':
+        void another();
+        break;
       case 'paperChoose':
         document.getElementById('paperFile').click();
         break;
@@ -680,6 +1041,12 @@
   document.addEventListener('input', (e) => {
     if (!here()) return;
     const el = e.target;
+    if (el.id === 'paperKey') {
+      apiKey = el.value.trim();
+      const btn = document.querySelector('[data-do=paperForget]');
+      if (btn) btn.hidden = !apiKey;
+      return;
+    }
     if (el.id === 'paperText') {
       raw = el.value;
       document.getElementById('paperLength').textContent =
@@ -696,11 +1063,39 @@
       else if (name === 'option') q.options[Number(el.dataset.index)] = el.value;
       else if (['context', 'question', 'why', 'ref'].includes(name)) q[name] = el.value;
       session.edited[selected] = true;
+      const box = document.querySelector('.paper-checks');
+      if (box) box.innerHTML = checks(q);
+      const flag = document.querySelector('[aria-current=step] .paper-flag');
+      if (flag) flag.hidden = !A.flags(q).length;
     }
   });
   document.addEventListener('change', async (e) => {
     if (!here()) return;
     const el = e.target;
+    if (pending && el.matches('[data-paper-source]')) {
+      const i = Number(el.dataset.paperSource);
+      if (el.checked) excluded.delete(i);
+      else excluded.add(i);
+      const rows = safeRows(pending.ev);
+      document.getElementById('paperIncluded').textContent = selectionText(
+        rows.filter((r) => !excluded.has(r.index)).length,
+        rows.length
+      );
+      return;
+    }
+    if (el.id === 'paperModel') {
+      setModel(el.value);
+      return;
+    }
+    if (el.id === 'paperConsent') {
+      allowed = el.checked;
+      return;
+    }
+    if (el.id === 'paperInspect') {
+      inspect = el.checked;
+      RD.draw();
+      return;
+    }
     if (!['paperFile', 'paperJSONFile'].includes(el.id) || !el.files?.length) return;
     const file = el.files[0];
     el.value = '';
@@ -730,8 +1125,20 @@
   function onRoute() {
     if (!here()) {
       cancel();
+      forgetKey();
+      pending = null;
+      if (prior) {
+        session = prior;
+        prior = null;
+      }
+      if (session) session.generator = '';
+      else excluded.clear();
       failure = '';
       raw = '';
+    } else if (!session && !task && !pending) {
+      model = modelRoute();
+      lastModel = model || 'deepseek';
+      forgetKey();
     }
   }
   function fit(el) {
@@ -741,8 +1148,19 @@
       Math.max(el.dataset.paperField === 'option' ? 36 : 55, el.scrollHeight + 3) + 'px';
   }
   function fitFields() {
+    const key = document.getElementById('paperKey');
+    if (key && apiKey) key.value = apiKey;
     document.querySelectorAll('.paper-wrap textarea[data-paper-field]').forEach(fit);
   }
+  window.addEventListener('pagehide', () => {
+    if (!here()) return;
+    cancel();
+    forgetKey();
+    if (session) session.generator = '';
+  });
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted && here()) RD.draw();
+  });
   window.addEventListener('resize', () => {
     if (here() && session) fitFields();
   });

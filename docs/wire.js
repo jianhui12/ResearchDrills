@@ -126,7 +126,7 @@
     if (!library)
       library = new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = 'vendor/peer.js?v=0.5.0';
+        script.src = 'vendor/peer.js?v=0.6.0';
         script.onload = () => (window.Peer ? resolve() : reject(Error('peer')));
         script.onerror = () => reject(Error('script'));
         document.head.append(script);

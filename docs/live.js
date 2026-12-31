@@ -258,7 +258,7 @@
     W.joinBase() +
     '?lang=' +
     db.lang +
-    (W.cloud ? '' : '&v=0.5.0') +
+    (W.cloud ? '' : '&v=0.6.0') +
     '#join/' +
     s.key +
     '/' +

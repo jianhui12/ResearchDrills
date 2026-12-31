@@ -8,7 +8,7 @@
 
 [![ResearchDrills 中文首页，含每日改判与四个实验挑战](assets/preview-zh.png)](https://jianhui12.github.io/ResearchDrills/?lang=zh)
 
-[**试试这道训练日志题**](https://jianhui12.github.io/ResearchDrills/?lang=zh#round/B001) · [**用自己的论文出题**](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=zh#paper) · [**发起云端组会**](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=zh#meet/B001) · [查看六个主题](https://jianhui12.github.io/ResearchDrills/?lang=zh#looks)
+[**试试这道训练日志题**](https://jianhui12.github.io/ResearchDrills/?lang=zh#round/B001) · [**上传论文，AI 自动出题**](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=zh#paper/ai) · [**发起云端组会**](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=zh#meet/B001) · [查看六个主题](https://jianhui12.github.io/ResearchDrills/?lang=zh#looks)
 
 ## 每日改判
 
@@ -29,11 +29,17 @@
 
 ## 用自己的论文出题
 
-1. 在主持人电脑[打开论文组会](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=zh#paper)，选择 PDF、DOCX、TXT 或 Markdown，也可直接粘贴摘要、方法和结果。没有论文时，点「用示例体验」。
-2. 浏览器在本机提取证据，按规则生成五道三选一的草稿，依次讨论**研究问题、研究设计、主要发现、证据边界、下一步**。请对照每题的原句和 PDF 页码或段落号，检查数值、语义和参考答案。可以「换一道」、直接编辑或点字母更改答案。
+| 出题方式 | 开始使用 | 论文摘录去向 |
+| --- | --- | --- |
+| [在线 AI](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=zh#paper/ai) | 选择 DeepSeek Flash 或通义千问 Qwen Plus（北京），填写自己的 API Key，确认使用范围 | 浏览器直接请求所选服务，可能计费 |
+| [本机千问](ai/README.md) | Windows x64 解压[启动器](https://github.com/jianhui12/ResearchDrills/releases/latest/download/ResearchDrills-AI.zip)，双击 `Start-AI.cmd`。需 Python 3.10+，首次下载约 2.5 GB | 主持电脑本地运行 Qwen3 4B，免密钥 |
+| [本地规则](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=zh#paper) | 无需配置，也能在草稿页切换到 AI | 浏览器本机处理 |
+
+1. 在主持人电脑选择可复制文字的 PDF、DOCX、TXT 或 Markdown，也可以粘贴正文或试做示例。选择 AI 后，上传即可启动生成。勾选「生成前先核对摘录」可先排除不想发送的句子。
+2. 逐题核对**研究问题、研究设计、主要发现、证据边界、下一步**。点击「核对原句」查看出处，检查数字、适用范围和答案。模型可能误读原文。可以「AI 换题」、撤销、编辑题面或点字母指定参考答案。
 3. 点「预览投屏」检查题面。需要留存时先「导出题组」，JSON 含参考答案。点「开启扫码组会」并确认分享范围。组员只扫一次码，按主持人进度答题。揭晓时才发放答案和解析。
 
-本地出题无需 API Key。可选「AI 改写」单题，也可在导入页复制整套制题指令，在 GPT 或 Claude 中自行提供允许分享的材料，再把生成的 JSON 导入审核。网页不会自行把文稿发给第三方模型。支持本机模型的浏览器若已安装相应语言模型，可在单题改写时使用它。
+在线 AI 只在本页内存中使用密钥，切换服务商或离开出题页会清除。请使用有额度限制的专用密钥，仅发送有权分享的材料。组会服务器不接收模型密钥或原文件。AI 请求失败时可以重试或手动选择规则出题。也可从 GPT 或 Claude 手动导入题组。
 
 原文件只在本机读取。题面、选项、解析可能含原话，请核对后再分享。PDF 和 DOCX 最大 25 MB，文本文件最大 3 MB。PDF 最多读取前 120 页，正文最多约 44 万字符。扫描件需要先做文字识别。多栏、公式和表格可能提取不准，建议改贴关键段落。草稿仅在当前页面的内存中，刷新前请先导出。也可以用[局域网版](live/README.md)在可信网络开会。
 

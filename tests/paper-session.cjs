@@ -66,7 +66,7 @@ async function setup(t, lan) {
   }
   const url = new URL(base);
   url.searchParams.set('lang', 'zh');
-  url.searchParams.set('v', '0.5.0');
+  url.searchParams.set('v', '0.6.0');
   url.hash = 'meet/B001';
   const host = await visit(url.href);
   await host.locator('.paper-alt').click();

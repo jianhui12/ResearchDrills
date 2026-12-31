@@ -259,7 +259,7 @@ async function handle(request, env, page, now = Date.now(), pdfFiles) {
   const h = {
     ...headers,
     'Content-Type': 'text/html; charset=utf-8',
-    'Content-Security-Policy': `default-src 'self'; script-src 'self' 'nonce-${nonce}'; object-src 'none'; base-uri 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; form-action 'self'`,
+    'Content-Security-Policy': `default-src 'self'; connect-src 'self' https://api.deepseek.com/chat/completions https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions http://127.0.0.1:17847/api/quiz; script-src 'self' 'nonce-${nonce}'; object-src 'none'; base-uri 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; form-action 'self'`,
     'Permissions-Policy': 'camera=(),microphone=(),geolocation=()',
   };
   const html =

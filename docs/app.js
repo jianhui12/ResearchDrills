@@ -38,7 +38,7 @@
        ${btn('language', ic('globe', 17) + t('EN', '中文'), 'lang', '', `aria-label="${t('Switch to English', '切换至中文')}"`)}
        ${link(repo, ic('github', 23) + '<span class="sr">GitHub</span>', 'gh-link')}</div></div></header>`;
   }
-  const footer = () => `<footer class="wrap site-foot"><span>ResearchDrills <b>v0.5.0</b></span>
+  const footer = () => `<footer class="wrap site-foot"><span>ResearchDrills <b>v0.6.0</b></span>
     <span class="${RD.isLocal() ? '' : 'hot'}">${ic('lock', 14)}${RD.isLocal() ? t('记录保存在此浏览器', 'Saved in this browser') : t('存储不可用，请及时导出', 'Storage unavailable. Export to keep your work.')}</span>
     ${btn('help', t('玩法说明', 'How to play'), 'text-btn')}${link(repo, 'GitHub ' + ic('ext', 14))}</footer>`;
   const entry = (c) =>
