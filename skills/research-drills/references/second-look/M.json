@@ -1,0 +1,519 @@
+{
+  "code": "M",
+  "zh": {
+    "topic": "加权比较",
+    "title": "谁来给稿件分类？",
+    "teaser": "短稿和长稿各有赢家。换一批来稿，选择还一样吗？",
+    "setup": "编辑部要选一个模型标记稿件类型。每百篇中每判对一篇得 1 分，再扣除指定的运行成本。假设各类正确率保持不变，只比较预计净得分。",
+    "question": "按这份计划，谁的净得分更高？",
+    "options": [
+      "模型 P",
+      "模型 Q",
+      "两者持平"
+    ],
+    "states": [
+      {
+        "caption": "短稿占 50%，长稿占 50%。表中列出正确率。两者都不扣分。",
+        "columns": [
+          "稿件",
+          "P 正确率",
+          "Q 正确率"
+        ],
+        "rows": [
+          [
+            "短稿",
+            "90%",
+            "70%"
+          ],
+          [
+            "长稿",
+            "60%",
+            "70%"
+          ]
+        ],
+        "answer": 0,
+        "why": "P 预计答对 50% × 90 + 50% × 60 = 75 篇。Q 在两组都得 70 分。"
+      },
+      {
+        "caption": "短稿占 40%，长稿占 60%。表中列出正确率。两者都不扣分。",
+        "columns": [
+          "稿件",
+          "P 正确率",
+          "Q 正确率"
+        ],
+        "rows": [
+          [
+            "短稿",
+            "90%",
+            "70%"
+          ],
+          [
+            "长稿",
+            "60%",
+            "70%"
+          ]
+        ],
+        "answer": 0,
+        "why": "P 预计答对 40% × 90 + 60% × 60 = 72 篇。Q 在两组都得 70 分。"
+      },
+      {
+        "caption": "短稿占 10%，长稿占 90%。表中列出正确率。两者都不扣分。",
+        "columns": [
+          "稿件",
+          "P 正确率",
+          "Q 正确率"
+        ],
+        "rows": [
+          [
+            "短稿",
+            "90%",
+            "70%"
+          ],
+          [
+            "长稿",
+            "60%",
+            "70%"
+          ]
+        ],
+        "answer": 1,
+        "why": "P 预计答对 10% × 90 + 90% × 60 = 63 篇。Q 在两组都得 70 分。"
+      },
+      {
+        "caption": "短稿占 50%，长稿占 50%。报告改列错误率。两者都不扣分。",
+        "columns": [
+          "稿件",
+          "P 错误率",
+          "Q 错误率"
+        ],
+        "rows": [
+          [
+            "短稿",
+            "10%",
+            "30%"
+          ],
+          [
+            "长稿",
+            "40%",
+            "30%"
+          ]
+        ],
+        "answer": 0,
+        "why": "先用 100% 减去错误率。P 预计答对 50% × 90 + 50% × 60 = 75 篇。Q 在两组都得 70 分。"
+      },
+      {
+        "caption": "短稿占 60%，长稿占 40%。表中列出正确率。P 每百篇另扣 8 分。",
+        "columns": [
+          "稿件",
+          "P 正确率",
+          "Q 正确率"
+        ],
+        "rows": [
+          [
+            "短稿",
+            "90%",
+            "70%"
+          ],
+          [
+            "长稿",
+            "60%",
+            "70%"
+          ]
+        ],
+        "answer": 2,
+        "why": "P 预计答对 60% × 90 + 40% × 60 = 78 篇，扣 8 分后为 70 分。Q 在两组都得 70 分。"
+      },
+      {
+        "caption": "短稿占 20%，长稿占 80%。报告改列错误率。两者都不扣分。",
+        "columns": [
+          "稿件",
+          "P 错误率",
+          "Q 错误率"
+        ],
+        "rows": [
+          [
+            "短稿",
+            "10%",
+            "30%"
+          ],
+          [
+            "长稿",
+            "40%",
+            "30%"
+          ]
+        ],
+        "answer": 1,
+        "why": "先用 100% 减去错误率。P 预计答对 20% × 90 + 80% × 60 = 66 篇。Q 在两组都得 70 分。"
+      },
+      {
+        "caption": "短稿占 70%，长稿占 30%。表中列出正确率。P 每百篇另扣 5 分。",
+        "columns": [
+          "稿件",
+          "P 正确率",
+          "Q 正确率"
+        ],
+        "rows": [
+          [
+            "短稿",
+            "90%",
+            "70%"
+          ],
+          [
+            "长稿",
+            "60%",
+            "70%"
+          ]
+        ],
+        "answer": 0,
+        "why": "P 预计答对 70% × 90 + 30% × 60 = 81 篇，扣 5 分后为 76 分。Q 在两组都得 70 分。"
+      },
+      {
+        "caption": "短稿占 30%，长稿占 70%。表中列出正确率。两者都不扣分。",
+        "columns": [
+          "稿件",
+          "P 正确率",
+          "Q 正确率"
+        ],
+        "rows": [
+          [
+            "短稿",
+            "90%",
+            "70%"
+          ],
+          [
+            "长稿",
+            "60%",
+            "70%"
+          ]
+        ],
+        "answer": 1,
+        "why": "P 预计答对 30% × 90 + 70% × 60 = 69 篇。Q 在两组都得 70 分。"
+      }
+    ],
+    "probes": [
+      {
+        "context": "本周 P 的总正确率下降。编辑怀疑长稿变多了，工程师怀疑 P 在同类稿件上也退步了。两周都有已核对的标签。",
+        "question": "哪次复核最能区分这两种解释？",
+        "options": [
+          "各周再算一次总正确率，扩大样本",
+          "分周、分长度算正确率，再按同一比例加权",
+          "拿本周长稿和上周短稿比较"
+        ],
+        "answer": 1,
+        "why": "把两周都放到同一流量构成下，才看得出同一类型内部的表现变化。",
+        "feedback": [
+          "总量更精确也无法拆分两种来源。",
+          "长度和时间两个维度都保留了。",
+          "长度和时间一起变化，很难定位差距。"
+        ]
+      },
+      {
+        "context": "为了核对解释，假设只有长短稿比例变了，每类稿件的真实正确率完全没变。暂时忽略抽样波动。",
+        "question": "把两周都换算成一半短稿、一半长稿，会看到什么？",
+        "options": [
+          "本周得分依然较低",
+          "本周得分反而较高",
+          "两周得分相同"
+        ],
+        "answer": 2,
+        "why": "同样的组内数值乘同样的权重，差距应当消失。若组内正确率也下降，对应分组的读数就会暴露这一点。",
+        "feedback": [
+          "原有的流量差异已被去掉。",
+          "没有使本周分数反超的变化。",
+          "这个预期符合纯粹的构成变化。"
+        ]
+      },
+      {
+        "context": "投放前，编辑确认两类稿件的正确率都按题面给定值计算，运行成本相同。下周短稿可能占 25% 到 45%。你只能获得一项额外信息。",
+        "question": "哪项信息能直接确定下周预期得分更高的模型，或确认平局？",
+        "options": [
+          "上周两模型的训练时长",
+          "把现有正确率多保留两位小数",
+          "下一周已排期稿件的确切长短构成"
+        ],
+        "answer": 2,
+        "why": "固定两类正确率和成本后，只缺目标构成。核对下周排期，就能计算各自的预期得分。",
+        "feedback": [
+          "训练时长没有进入当前决策规则。",
+          "已有的比率按给定值计算。",
+          "排期给出了目标权重。"
+        ]
+      },
+      {
+        "context": "另一批短稿占一半。P 在两类稿件上的正确率是 90% 和 60%，Q 都是 70%。每百篇每答对一篇得 1 分，Q 无额外成本。",
+        "question": "给 P 增加多少运行成本，刚好会让两个模型的净得分相同？",
+        "options": [
+          "每百篇 5 分",
+          "每百篇 10 分",
+          "只要有成本就会持平"
+        ],
+        "answer": 0,
+        "why": "P 原来得 75 分，Q 得 70 分。净得分恰好持平需要扣 5 分。",
+        "feedback": [
+          "刚好抵消预期优势。",
+          "扣 10 分会反超而非持平。",
+          "低于 5 分时 P 仍领先。"
+        ]
+      }
+    ],
+    "lesson": "不扣成本时，短稿占比超过三分之一才轮到 P 领先。分数变动时，先看有没有跨过选择的分界点。",
+    "discussion": "如果短稿占比只能确定在 25% 至 45% 之间，你愿意先花一次机会测什么？"
+  },
+  "en": {
+    "topic": "Weighted comparisons",
+    "title": "Which model gets the job?",
+    "teaser": "Different models win on short and long articles. Which one fits the next batch?",
+    "setup": "An editor needs a model to label articles. Award one point per correct label in 100 articles and subtract any stated cost. Assume rates within each length group hold. Compare expected net scores only.",
+    "question": "Which model has the higher expected net score?",
+    "options": [
+      "Model P",
+      "Model Q",
+      "A tie"
+    ],
+    "states": [
+      {
+        "caption": "Short pieces make up 50% of traffic and long ones 50%. Cells show accuracy. No deductions.",
+        "columns": [
+          "Article",
+          "P accuracy",
+          "Q accuracy"
+        ],
+        "rows": [
+          [
+            "Short",
+            "90%",
+            "70%"
+          ],
+          [
+            "Long",
+            "60%",
+            "70%"
+          ]
+        ],
+        "answer": 0,
+        "why": "P gets 50% × 90 + 50% × 60 = 75 correct. Q scores 70 in both groups."
+      },
+      {
+        "caption": "Short pieces make up 40% of traffic and long ones 60%. Cells show accuracy. No deductions.",
+        "columns": [
+          "Article",
+          "P accuracy",
+          "Q accuracy"
+        ],
+        "rows": [
+          [
+            "Short",
+            "90%",
+            "70%"
+          ],
+          [
+            "Long",
+            "60%",
+            "70%"
+          ]
+        ],
+        "answer": 0,
+        "why": "P gets 40% × 90 + 60% × 60 = 72 correct. Q scores 70 in both groups."
+      },
+      {
+        "caption": "Short pieces make up 10% of traffic and long ones 90%. Cells show accuracy. No deductions.",
+        "columns": [
+          "Article",
+          "P accuracy",
+          "Q accuracy"
+        ],
+        "rows": [
+          [
+            "Short",
+            "90%",
+            "70%"
+          ],
+          [
+            "Long",
+            "60%",
+            "70%"
+          ]
+        ],
+        "answer": 1,
+        "why": "P gets 10% × 90 + 90% × 60 = 63 correct. Q scores 70 in both groups."
+      },
+      {
+        "caption": "Short pieces make up 50% of traffic and long ones 50%. The report gives error rates. No deductions.",
+        "columns": [
+          "Article",
+          "P error",
+          "Q error"
+        ],
+        "rows": [
+          [
+            "Short",
+            "10%",
+            "30%"
+          ],
+          [
+            "Long",
+            "40%",
+            "30%"
+          ]
+        ],
+        "answer": 0,
+        "why": "Subtract each error rate from 100% first. P gets 50% × 90 + 50% × 60 = 75 correct. Q scores 70 in both groups."
+      },
+      {
+        "caption": "Short pieces make up 60% of traffic and long ones 40%. Cells show accuracy. Deduct 8 points per 100 pieces from P.",
+        "columns": [
+          "Article",
+          "P accuracy",
+          "Q accuracy"
+        ],
+        "rows": [
+          [
+            "Short",
+            "90%",
+            "70%"
+          ],
+          [
+            "Long",
+            "60%",
+            "70%"
+          ]
+        ],
+        "answer": 2,
+        "why": "P gets 60% × 90 + 40% × 60 = 78 correct, with 70 points after the 8-point deduction. Q scores 70 in both groups."
+      },
+      {
+        "caption": "Short pieces make up 20% of traffic and long ones 80%. The report gives error rates. No deductions.",
+        "columns": [
+          "Article",
+          "P error",
+          "Q error"
+        ],
+        "rows": [
+          [
+            "Short",
+            "10%",
+            "30%"
+          ],
+          [
+            "Long",
+            "40%",
+            "30%"
+          ]
+        ],
+        "answer": 1,
+        "why": "Subtract each error rate from 100% first. P gets 20% × 90 + 80% × 60 = 66 correct. Q scores 70 in both groups."
+      },
+      {
+        "caption": "Short pieces make up 70% of traffic and long ones 30%. Cells show accuracy. Deduct 5 points per 100 pieces from P.",
+        "columns": [
+          "Article",
+          "P accuracy",
+          "Q accuracy"
+        ],
+        "rows": [
+          [
+            "Short",
+            "90%",
+            "70%"
+          ],
+          [
+            "Long",
+            "60%",
+            "70%"
+          ]
+        ],
+        "answer": 0,
+        "why": "P gets 70% × 90 + 30% × 60 = 81 correct, with 76 points after the 5-point deduction. Q scores 70 in both groups."
+      },
+      {
+        "caption": "Short pieces make up 30% of traffic and long ones 70%. Cells show accuracy. No deductions.",
+        "columns": [
+          "Article",
+          "P accuracy",
+          "Q accuracy"
+        ],
+        "rows": [
+          [
+            "Short",
+            "90%",
+            "70%"
+          ],
+          [
+            "Long",
+            "60%",
+            "70%"
+          ]
+        ],
+        "answer": 1,
+        "why": "P gets 30% × 90 + 70% × 60 = 69 correct. Q scores 70 in both groups."
+      }
+    ],
+    "probes": [
+      {
+        "context": "P’s overall accuracy fell this week. The editor blames a change in article mix. The engineer suspects a decline within each length group. Both weeks have verified labels.",
+        "question": "Which check best separates the two explanations?",
+        "options": [
+          "Recompute each weekly total on a larger sample",
+          "Calculate rates by week and length, then use a common mix",
+          "Compare long articles this week to short ones last week"
+        ],
+        "answer": 1,
+        "why": "Apply the same weights to both weeks and inspect the within-group rates.",
+        "feedback": [
+          "More precise totals still mix the two effects.",
+          "This keeps both length and time visible.",
+          "This changes length and week together."
+        ]
+      },
+      {
+        "context": "Suppose only the mix changed. True accuracy within each group stayed fixed. Ignore sampling noise.",
+        "question": "What happens if both weeks are standardized to a 50/50 mix?",
+        "options": [
+          "This week still scores lower",
+          "This week now scores higher",
+          "The two weeks score the same"
+        ],
+        "answer": 2,
+        "why": "Equal group rates under equal weights must agree. A within-group decline would show up in the group readings.",
+        "feedback": [
+          "The original mix difference has been removed.",
+          "There is no source of a reversal here.",
+          "That is the prediction from a pure mix shift."
+        ]
+      },
+      {
+        "context": "The editor takes short and long article accuracies as given, with no cost difference. Next week, 25% to 45% of articles could be short. You may verify one extra fact.",
+        "question": "What would settle which model leads in expectation next week, including a potential tie?",
+        "options": [
+          "Training durations last week",
+          "Two more decimal places on the accepted rates",
+          "The exact short/long mix of next week’s scheduled articles"
+        ],
+        "answer": 2,
+        "why": "Once rates and costs are fixed, the deployment mix determines expected scores.",
+        "feedback": [
+          "Training duration is outside the decision rule.",
+          "This decision already takes those rates as given.",
+          "The schedule supplies the target weights."
+        ]
+      },
+      {
+        "context": "On another batch, half the articles are short. P scores 90% and 60% by length, Q scores 70% for both. Award one point per correct article out of 100. Q has no extra cost.",
+        "question": "What extra cost for P would make the net scores exactly equal?",
+        "options": [
+          "5 points per 100",
+          "10 points per 100",
+          "Any positive cost would tie them"
+        ],
+        "answer": 0,
+        "why": "Before costs P scores 75 and Q scores 70. Deducting five points makes them tie.",
+        "feedback": [
+          "This cancels the expected lead.",
+          "Ten points would reverse the ranking.",
+          "P still leads below five points."
+        ]
+      }
+    ],
+    "lesson": "Without a cost penalty, P leads only when short articles make up more than one third of the mix. Check whether a score change crosses the decision boundary.",
+    "discussion": "If short articles might account for 25% to 45%, what would you measure next?"
+  }
+}

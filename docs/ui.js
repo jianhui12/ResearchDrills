@@ -102,6 +102,12 @@ const RD = (() => {
     }
   }
   const icons = {
+    screen:
+      '<rect x="2" y="3.5" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3v3M7 13l3-4 3 2 4-4"/>',
+    calendar:
+      '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M7 3v4m10-4v4M8 15l3 3 5-5"/>',
+    layers: '<path d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5"/>',
+    expand: '<path d="M9 3H3v6M15 3h6v6M9 21H3v-6m12 6h6v-6"/>',
     arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
     left: '<path d="M20 12H4m6 6-6-6 6-6"/>',
     down: '<path d="m6 9 6 6 6-6"/>',

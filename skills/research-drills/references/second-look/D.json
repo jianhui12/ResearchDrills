@@ -1,0 +1,519 @@
+{
+  "code": "D",
+  "zh": {
+    "topic": "缺失数据",
+    "title": "没交回的报告怎么算？",
+    "teaser": "只看交回的报告，能确定全组的赢家吗？",
+    "setup": "写作课有甲乙两组，各 100 人。所有人都做了测验，只有部分评分报告交回。已交回且未通过的记录就是失败，缺失报告可以是通过也可以是失败。只看全组实际通过人数。",
+    "question": "不对缺失结果作任何假设，能确定谁严格领先吗？",
+    "options": [
+      "甲组一定领先",
+      "乙组一定领先",
+      "还无法确定严格赢家"
+    ],
+    "states": [
+      {
+        "caption": "表中列出仍未交回的报告数。",
+        "columns": [
+          "组别",
+          "确认通过",
+          "未交回"
+        ],
+        "rows": [
+          [
+            "甲",
+            "72",
+            "20"
+          ],
+          [
+            "乙",
+            "75",
+            "0"
+          ]
+        ],
+        "answer": 2,
+        "why": "甲可能通过 72–92 人，乙可能通过 75–75 人。区间重叠或相接，不能保证严格领先。"
+      },
+      {
+        "caption": "表中列出已经交回的报告数。",
+        "columns": [
+          "组别",
+          "确认通过",
+          "已交回"
+        ],
+        "rows": [
+          [
+            "甲",
+            "72",
+            "80"
+          ],
+          [
+            "乙",
+            "75",
+            "100"
+          ]
+        ],
+        "answer": 2,
+        "why": "甲可能通过 72–92 人，乙可能通过 75–75 人。区间重叠或相接，不能保证严格领先。"
+      },
+      {
+        "caption": "表中列出仍未交回的报告数。",
+        "columns": [
+          "组别",
+          "确认通过",
+          "未交回"
+        ],
+        "rows": [
+          [
+            "甲",
+            "78",
+            "14"
+          ],
+          [
+            "乙",
+            "75",
+            "0"
+          ]
+        ],
+        "answer": 0,
+        "why": "甲可能通过 78–92 人，乙可能通过 75–75 人。领先组的最低值超过另一组的最高值。"
+      },
+      {
+        "caption": "表中列出仍未交回的报告数。",
+        "columns": [
+          "组别",
+          "确认通过",
+          "未交回"
+        ],
+        "rows": [
+          [
+            "甲",
+            "72",
+            "2"
+          ],
+          [
+            "乙",
+            "75",
+            "0"
+          ]
+        ],
+        "answer": 1,
+        "why": "甲可能通过 72–74 人，乙可能通过 75–75 人。领先组的最低值超过另一组的最高值。"
+      },
+      {
+        "caption": "表中列出已经交回的报告数。",
+        "columns": [
+          "组别",
+          "确认通过",
+          "已交回"
+        ],
+        "rows": [
+          [
+            "甲",
+            "79",
+            "95"
+          ],
+          [
+            "乙",
+            "80",
+            "96"
+          ]
+        ],
+        "answer": 2,
+        "why": "甲可能通过 79–84 人，乙可能通过 80–84 人。区间重叠或相接，不能保证严格领先。"
+      },
+      {
+        "caption": "表中列出仍未交回的报告数。",
+        "columns": [
+          "组别",
+          "确认通过",
+          "未交回"
+        ],
+        "rows": [
+          [
+            "甲",
+            "70",
+            "5"
+          ],
+          [
+            "乙",
+            "75",
+            "0"
+          ]
+        ],
+        "answer": 2,
+        "why": "甲可能通过 70–75 人，乙可能通过 75–75 人。区间重叠或相接，不能保证严格领先。"
+      },
+      {
+        "caption": "表中列出已经交回的报告数。",
+        "columns": [
+          "组别",
+          "确认通过",
+          "已交回"
+        ],
+        "rows": [
+          [
+            "甲",
+            "68",
+            "96"
+          ],
+          [
+            "乙",
+            "71",
+            "98"
+          ]
+        ],
+        "answer": 2,
+        "why": "甲可能通过 68–72 人，乙可能通过 71–73 人。区间重叠或相接，不能保证严格领先。"
+      },
+      {
+        "caption": "表中列出仍未交回的报告数。",
+        "columns": [
+          "组别",
+          "确认通过",
+          "未交回"
+        ],
+        "rows": [
+          [
+            "甲",
+            "84",
+            "3"
+          ],
+          [
+            "乙",
+            "79",
+            "4"
+          ]
+        ],
+        "answer": 0,
+        "why": "甲可能通过 84–87 人，乙可能通过 79–83 人。领先组的最低值超过另一组的最高值。"
+      }
+    ],
+    "probes": [
+      {
+        "context": "另一次统计中，甲组已知通过 72 人、缺失 20 人，乙组 75 人通过且没有缺失。你能调回一份完整清单。",
+        "question": "哪份清单能确定两组最终的通过人数？",
+        "options": [
+          "甲组已交报告者的复核分数",
+          "甲组 20 份未交回报告的最终成绩",
+          "下一届甲组 20 人的考试成绩"
+        ],
+        "answer": 1,
+        "why": "要确定原来这一届的结果，需要补回原来缺失的那批记录。",
+        "feedback": [
+          "这些成绩已经计入。",
+          "这份清单把原来未知的 20 个结果补齐了。",
+          "另一届成绩无法还原本届缺失项。"
+        ]
+      },
+      {
+        "context": "仍看甲组 72 人已通过、20 份结果未知、乙组 75 人已通过且无缺失的例子。找回的报告只增加已确认的信息。",
+        "question": "至少再确认甲组几人通过，才能保证甲组严格领先？",
+        "options": [
+          "3 人",
+          "4 人",
+          "20 人"
+        ],
+        "answer": 1,
+        "why": "72 + 3 = 75，仍可能持平。72 + 4 = 76，即便其余全部失败也领先。",
+        "feedback": [
+          "持平不满足严格领先。",
+          "第 4 人刚好越过分界点。",
+          "20 人充分，但不是最少。"
+        ]
+      },
+      {
+        "context": "研究员怀疑没交回评分报告的多是低分学生。学校允许从原始评分系统恢复一小部分成绩，预算只够恢复 10 份。",
+        "question": "为了检查缺失学生的表现，优先恢复哪 10 份？",
+        "options": [
+          "从全部缺失名单里等概率抽 10 人",
+          "从主动联系老师的人里选 10 人",
+          "从已交回者中随机选 10 人"
+        ],
+        "answer": 0,
+        "why": "以缺失名单为抽样框，才能直接观察缺失群体的一个随机样本。10 份仍有较大抽样误差。",
+        "feedback": [
+          "每名缺失者都有同等机会入样。",
+          "主动联系也可能跟成绩有关。",
+          "这些人不属于要检查的群体。"
+        ]
+      },
+      {
+        "context": "某组原有 100 人，已交回 80 份，64 人通过。假设每个人交回报告的概率和是否通过无关，用交回者的比例作估计。",
+        "question": "对其余 20 人，怎样表述最准确？",
+        "options": [
+          "一定有 16 人通过",
+          "没有报告都应该算失败",
+          "估计约 16 人通过，实际人数仍然未知"
+        ],
+        "answer": 2,
+        "why": "64 ÷ 80 × 20 = 16。这是基于给定假设的估计，不能当作已找回的成绩。",
+        "feedback": [
+          "估计数量并不确定实际数量。",
+          "缺失即失败是另一个规则。",
+          "明确区分了估计和事实。"
+        ]
+      }
+    ],
+    "lesson": "先算缺失结果全部失败和全部成功的两端。比较区间就能判断还有没有翻盘空间。",
+    "discussion": "如果只能随机找回五份报告，哪些结果足以决定赢家？哪些仍然不能？"
+  },
+  "en": {
+    "topic": "Missing data",
+    "title": "What about missing reports?",
+    "teaser": "Can a lead among returned reports settle the result for the entire class?",
+    "setup": "Two writing classes, X and Y, have 100 students each. Everyone took a test. A returned report records a definite pass or fail. A missing report could hide either outcome. Compare passes among all 100 students per class.",
+    "question": "Without assuming anything about missing results, who must strictly lead?",
+    "options": [
+      "X must lead",
+      "Y must lead",
+      "No strict winner is guaranteed"
+    ],
+    "states": [
+      {
+        "caption": "The table counts outstanding reports.",
+        "columns": [
+          "Group",
+          "Verified passes",
+          "Outstanding"
+        ],
+        "rows": [
+          [
+            "X",
+            "72",
+            "20"
+          ],
+          [
+            "Y",
+            "75",
+            "0"
+          ]
+        ],
+        "answer": 2,
+        "why": "X can have 72–92 passes, Y 75–75. The intervals overlap or touch. A strict winner is not guaranteed."
+      },
+      {
+        "caption": "The table counts returned reports.",
+        "columns": [
+          "Group",
+          "Verified passes",
+          "Returned"
+        ],
+        "rows": [
+          [
+            "X",
+            "72",
+            "80"
+          ],
+          [
+            "Y",
+            "75",
+            "100"
+          ]
+        ],
+        "answer": 2,
+        "why": "X can have 72–92 passes, Y 75–75. The intervals overlap or touch. A strict winner is not guaranteed."
+      },
+      {
+        "caption": "The table counts outstanding reports.",
+        "columns": [
+          "Group",
+          "Verified passes",
+          "Outstanding"
+        ],
+        "rows": [
+          [
+            "X",
+            "78",
+            "14"
+          ],
+          [
+            "Y",
+            "75",
+            "0"
+          ]
+        ],
+        "answer": 0,
+        "why": "X can have 78–92 passes, Y 75–75. One group’s minimum exceeds the other group’s maximum."
+      },
+      {
+        "caption": "The table counts outstanding reports.",
+        "columns": [
+          "Group",
+          "Verified passes",
+          "Outstanding"
+        ],
+        "rows": [
+          [
+            "X",
+            "72",
+            "2"
+          ],
+          [
+            "Y",
+            "75",
+            "0"
+          ]
+        ],
+        "answer": 1,
+        "why": "X can have 72–74 passes, Y 75–75. One group’s minimum exceeds the other group’s maximum."
+      },
+      {
+        "caption": "The table counts returned reports.",
+        "columns": [
+          "Group",
+          "Verified passes",
+          "Returned"
+        ],
+        "rows": [
+          [
+            "X",
+            "79",
+            "95"
+          ],
+          [
+            "Y",
+            "80",
+            "96"
+          ]
+        ],
+        "answer": 2,
+        "why": "X can have 79–84 passes, Y 80–84. The intervals overlap or touch. A strict winner is not guaranteed."
+      },
+      {
+        "caption": "The table counts outstanding reports.",
+        "columns": [
+          "Group",
+          "Verified passes",
+          "Outstanding"
+        ],
+        "rows": [
+          [
+            "X",
+            "70",
+            "5"
+          ],
+          [
+            "Y",
+            "75",
+            "0"
+          ]
+        ],
+        "answer": 2,
+        "why": "X can have 70–75 passes, Y 75–75. The intervals overlap or touch. A strict winner is not guaranteed."
+      },
+      {
+        "caption": "The table counts returned reports.",
+        "columns": [
+          "Group",
+          "Verified passes",
+          "Returned"
+        ],
+        "rows": [
+          [
+            "X",
+            "68",
+            "96"
+          ],
+          [
+            "Y",
+            "71",
+            "98"
+          ]
+        ],
+        "answer": 2,
+        "why": "X can have 68–72 passes, Y 71–73. The intervals overlap or touch. A strict winner is not guaranteed."
+      },
+      {
+        "caption": "The table counts outstanding reports.",
+        "columns": [
+          "Group",
+          "Verified passes",
+          "Outstanding"
+        ],
+        "rows": [
+          [
+            "X",
+            "84",
+            "3"
+          ],
+          [
+            "Y",
+            "79",
+            "4"
+          ]
+        ],
+        "answer": 0,
+        "why": "X can have 84–87 passes, Y 79–83. One group’s minimum exceeds the other group’s maximum."
+      }
+    ],
+    "probes": [
+      {
+        "context": "In a separate audit X has 72 verified passes and 20 missing reports. Y has 75 passes and no missing reports. You can retrieve one complete list.",
+        "question": "Which list would settle the final pass counts?",
+        "options": [
+          "Rechecked scores for X’s returned reports",
+          "The final outcomes for X’s 20 missing reports",
+          "Scores of 20 students in X’s next cohort"
+        ],
+        "answer": 1,
+        "why": "For this cohort the unknowns are exactly the original missing reports.",
+        "feedback": [
+          "Those scores are already counted.",
+          "This resolves all 20 missing outcomes.",
+          "A new cohort cannot recover the missing outcomes."
+        ]
+      },
+      {
+        "context": "Keep X at 72 known passes with 20 unknowns. Y has 75 passes and no unknowns. Recovered reports only add to what is verified.",
+        "question": "How many additional verified passes does X need to guarantee a strict lead?",
+        "options": [
+          "3 passes",
+          "4 passes",
+          "20 passes"
+        ],
+        "answer": 1,
+        "why": "72 + 3 = 75 may still tie. With 72 + 4 = 76, X leads even if all remaining reports are failures.",
+        "feedback": [
+          "A tie is insufficient.",
+          "The fourth pass crosses the threshold.",
+          "Twenty would suffice, but fewer will do."
+        ]
+      },
+      {
+        "context": "A researcher suspects low-scoring students are less likely to return reports. The school can recover ten scores from its original grading system.",
+        "question": "Which ten should be recovered to check the performance of students with missing reports?",
+        "options": [
+          "Draw ten uniformly from all students with missing reports",
+          "Take ten students who contacted the teacher",
+          "Randomly select ten students with returned reports"
+        ],
+        "answer": 0,
+        "why": "Sample from the missing-report list itself. Ten observations from this group still carry sampling uncertainty.",
+        "feedback": [
+          "Every missing student has the same chance of selection.",
+          "Contacting the teacher could itself depend on scores.",
+          "This misses the target group."
+        ]
+      },
+      {
+        "context": "In a group of 100 students, 64 of 80 returned reports are passes. Suppose return is independent of passing. Use the observed pass rate as an estimate.",
+        "question": "What is the most accurate statement about the remaining 20?",
+        "options": [
+          "Exactly 16 must pass",
+          "Count all missing reports as failures",
+          "About 16 are estimated to pass. The actual count remains unknown"
+        ],
+        "answer": 2,
+        "why": "64 ÷ 80 × 20 = 16. This is an estimate under the assumption. It cannot replace recovered grades.",
+        "feedback": [
+          "An estimate cannot determine the realized count.",
+          "Assuming universal failure is a different rule.",
+          "This distinguishes the estimate from a verified outcome."
+        ]
+      }
+    ],
+    "lesson": "Bound each count by treating every unknown as a failure and then as a pass. Compare intervals before declaring a winner.",
+    "discussion": "If only five reports can be recovered, which outcomes settle the winner and which leave it open?"
+  }
+}

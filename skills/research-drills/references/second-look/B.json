@@ -1,0 +1,567 @@
+{
+  "code": "B",
+  "zh": {
+    "topic": "公平对照",
+    "title": "新模块值得留下吗？",
+    "teaser": "只看准确率就能决定吗？训练日志里还有两列值得核对。",
+    "setup": "你在核对一项消融实验。规则要求训练步数和每步批量完全相同，再比较这一次准确率。其余配置、数据、随机种子和测试集均相同。",
+    "question": "这对记录能支持哪句话？",
+    "options": [
+      "按约定比较，新模块更高",
+      "按约定比较，基线更高",
+      "条件不匹配，无法单独比较模块"
+    ],
+    "states": [
+      {
+        "caption": "每行是一次独立训练记录。",
+        "columns": [
+          "版本",
+          "步数",
+          "批量",
+          "准确率"
+        ],
+        "rows": [
+          [
+            "基线",
+            "20000",
+            "256",
+            "81%"
+          ],
+          [
+            "新模块",
+            "40000",
+            "256",
+            "84%"
+          ]
+        ],
+        "answer": 2,
+        "why": "两次训练的步数不同。这两个分数可以比较整套配置，无法单独分离模块的影响。"
+      },
+      {
+        "caption": "每行是一次独立训练记录。",
+        "columns": [
+          "版本",
+          "步数",
+          "批量",
+          "准确率"
+        ],
+        "rows": [
+          [
+            "基线",
+            "20000",
+            "256",
+            "81%"
+          ],
+          [
+            "新模块",
+            "20000",
+            "256",
+            "82%"
+          ]
+        ],
+        "answer": 0,
+        "why": "训练步数和批量都匹配。这一对里新模块高 1 个百分点，单次对照不能保证重跑后仍有相同优势。"
+      },
+      {
+        "caption": "训练时长用千步记录。",
+        "columns": [
+          "版本",
+          "千步",
+          "批量",
+          "准确率"
+        ],
+        "rows": [
+          [
+            "基线",
+            "20",
+            "256",
+            "81%"
+          ],
+          [
+            "新模块",
+            "40",
+            "256",
+            "84%"
+          ]
+        ],
+        "answer": 2,
+        "why": "两次训练的步数不同。这两个分数可以比较整套配置，无法单独分离模块的影响。"
+      },
+      {
+        "caption": "每行是一次独立训练记录。",
+        "columns": [
+          "版本",
+          "步数",
+          "批量",
+          "准确率"
+        ],
+        "rows": [
+          [
+            "基线",
+            "40000",
+            "256",
+            "85%"
+          ],
+          [
+            "新模块",
+            "40000",
+            "256",
+            "84%"
+          ]
+        ],
+        "answer": 1,
+        "why": "训练步数和批量都匹配。这一对里基线高 1 个百分点，单次对照不能保证重跑后仍有相同优势。"
+      },
+      {
+        "caption": "每行是一次独立训练记录。",
+        "columns": [
+          "版本",
+          "步数",
+          "批量",
+          "准确率"
+        ],
+        "rows": [
+          [
+            "基线",
+            "40000",
+            "256",
+            "85%"
+          ],
+          [
+            "新模块",
+            "40000",
+            "512",
+            "84%"
+          ]
+        ],
+        "answer": 2,
+        "why": "虽然步数相同，但批量从 256 变成 512。总样本暴露量和更新方式也随之改变。"
+      },
+      {
+        "caption": "训练时长用千步记录。",
+        "columns": [
+          "版本",
+          "千步",
+          "批量",
+          "准确率"
+        ],
+        "rows": [
+          [
+            "基线",
+            "40",
+            "512",
+            "83%"
+          ],
+          [
+            "新模块",
+            "40",
+            "512",
+            "85%"
+          ]
+        ],
+        "answer": 0,
+        "why": "训练步数和批量都匹配。这一对里新模块高 2 个百分点，单次对照不能保证重跑后仍有相同优势。"
+      },
+      {
+        "caption": "每行是一次独立训练记录。",
+        "columns": [
+          "版本",
+          "步数",
+          "批量",
+          "准确率"
+        ],
+        "rows": [
+          [
+            "基线",
+            "40000",
+            "256",
+            "80%"
+          ],
+          [
+            "新模块",
+            "20000",
+            "256",
+            "83%"
+          ]
+        ],
+        "answer": 2,
+        "why": "两次训练的步数不同。这两个分数可以比较整套配置，无法单独分离模块的影响。"
+      },
+      {
+        "caption": "每行是一次独立训练记录。",
+        "columns": [
+          "版本",
+          "步数",
+          "批量",
+          "准确率"
+        ],
+        "rows": [
+          [
+            "基线",
+            "20000",
+            "512",
+            "83%"
+          ],
+          [
+            "新模块",
+            "20000",
+            "512",
+            "80%"
+          ]
+        ],
+        "answer": 1,
+        "why": "训练步数和批量都匹配。这一对里基线高 3 个百分点，单次对照不能保证重跑后仍有相同优势。"
+      }
+    ],
+    "probes": [
+      {
+        "context": "另一项实验中，旧模型训练 2 万步为 81%，新模型训练 4 万步为 84%。团队想知道在 4 万步时，新模块能否带来额外收益。只够补跑一次。",
+        "question": "补跑哪次最直接？",
+        "options": [
+          "用原设置把新模块再跑 4 万步",
+          "把新模块改为训练 2 万步",
+          "用同样的批量、数据和种子把基线跑到 4 万步"
+        ],
+        "answer": 2,
+        "why": "缺的恰好是 4 万步基线。补上后，可以在目标时长比较两个版本。",
+        "feedback": [
+          "重复能检查波动，仍缺同条件的基线。",
+          "这能回答 2 万步时的效果。模块的作用可能随步数改变。",
+          "这填补了目标时长的对照。"
+        ]
+      },
+      {
+        "context": "假设模块对这次运行完全没有影响，原来 3 个百分点的优势全来自增加训练步数。把这次训练视为可完全重现。",
+        "question": "这个解释预期基线跑到 4 万步后会得多少？",
+        "options": [
+          "84%",
+          "81%",
+          "87%"
+        ],
+        "answer": 0,
+        "why": "同一训练时长下，若模块没有影响，基线应与已知的 4 万步新模型同分。这是待验证的预期。",
+        "feedback": [
+          "这使原来的差距完全由时长解释。",
+          "这等于假定延长训练没有收益。",
+          "不能在已含时长收益的 84% 上再加一遍。"
+        ]
+      },
+      {
+        "context": "新的目标是固定总计算量，比较哪个版本得分更高。每步基线消耗 1 单位，新模块消耗 2 单位。每个版本都要恰好用满 4 万单位，其他设置固定。",
+        "question": "应该安排哪组训练？",
+        "options": [
+          "基线 4 万步，新模块 2 万步",
+          "两者都训练 4 万步",
+          "基线 2 万步，新模块 4 万步"
+        ],
+        "answer": 0,
+        "why": "两组分别消耗 4 万 × 1 和 2 万 × 2 单位。总量对齐时，步数可以不同。",
+        "feedback": [
+          "两个版本都刚好用满预算。",
+          "相同步数使新模块用到两倍计算量。",
+          "这个安排分别用掉 2 万和 8 万单位。"
+        ]
+      },
+      {
+        "context": "在相同训练步数下，新模块比基线高 2 分，但每步开销翻倍。接下来准备比较相同总计算量。没有更短训练的分数，也没有学习曲线。",
+        "question": "能否从现有数字推出新模块在固定计算量下的优势？",
+        "options": [
+          "仍然高 2 分",
+          "不能确定，要测较短训练的表现",
+          "一定变为 1 分"
+        ],
+        "answer": 1,
+        "why": "计算量限制会改变可训练的步数。没有学习曲线，不能把分数按成本比例换算。",
+        "feedback": [
+          "原来的优势只对应相同步数。",
+          "缺的是新预算下的读数。",
+          "每步成本翻倍不意味着准确率收益减半。"
+        ]
+      }
+    ],
+    "lesson": "先写出想比较的那一对运行条件。缺了哪一格，就优先补哪一格。",
+    "discussion": "如果新模块使每一步的成本翻倍，怎样另做一次固定总算力的比较？"
+  },
+  "en": {
+    "topic": "Fair comparisons",
+    "title": "Keep the new module?",
+    "teaser": "An accuracy table looks convincing. Which other columns should you check?",
+    "setup": "Audit an ablation. Compare accuracy in this pair only if both the number of training steps and the batch size match. All other settings, data, seed and test set are fixed.",
+    "question": "Which claim can this pair support?",
+    "options": [
+      "New wins under the matching rule",
+      "Base wins under the matching rule",
+      "Settings differ, so the module is not isolated"
+    ],
+    "states": [
+      {
+        "caption": "Each row is one training run.",
+        "columns": [
+          "System",
+          "Steps",
+          "Batch",
+          "Accuracy"
+        ],
+        "rows": [
+          [
+            "Base",
+            "20000",
+            "256",
+            "81%"
+          ],
+          [
+            "New",
+            "40000",
+            "256",
+            "84%"
+          ]
+        ],
+        "answer": 2,
+        "why": "The step counts differ. You can compare whole configurations, but the module effect remains confounded."
+      },
+      {
+        "caption": "Each row is one training run.",
+        "columns": [
+          "System",
+          "Steps",
+          "Batch",
+          "Accuracy"
+        ],
+        "rows": [
+          [
+            "Base",
+            "20000",
+            "256",
+            "81%"
+          ],
+          [
+            "New",
+            "20000",
+            "256",
+            "82%"
+          ]
+        ],
+        "answer": 0,
+        "why": "Both steps and batch size match. New wins by 1 percentage points in this pair. One comparison cannot guarantee the same advantage on reruns."
+      },
+      {
+        "caption": "Training lengths are in thousands of steps.",
+        "columns": [
+          "System",
+          "K steps",
+          "Batch",
+          "Accuracy"
+        ],
+        "rows": [
+          [
+            "Base",
+            "20",
+            "256",
+            "81%"
+          ],
+          [
+            "New",
+            "40",
+            "256",
+            "84%"
+          ]
+        ],
+        "answer": 2,
+        "why": "The step counts differ. You can compare whole configurations, but the module effect remains confounded."
+      },
+      {
+        "caption": "Each row is one training run.",
+        "columns": [
+          "System",
+          "Steps",
+          "Batch",
+          "Accuracy"
+        ],
+        "rows": [
+          [
+            "Base",
+            "40000",
+            "256",
+            "85%"
+          ],
+          [
+            "New",
+            "40000",
+            "256",
+            "84%"
+          ]
+        ],
+        "answer": 1,
+        "why": "Both steps and batch size match. Base wins by 1 percentage points in this pair. One comparison cannot guarantee the same advantage on reruns."
+      },
+      {
+        "caption": "Each row is one training run.",
+        "columns": [
+          "System",
+          "Steps",
+          "Batch",
+          "Accuracy"
+        ],
+        "rows": [
+          [
+            "Base",
+            "40000",
+            "256",
+            "85%"
+          ],
+          [
+            "New",
+            "40000",
+            "512",
+            "84%"
+          ]
+        ],
+        "answer": 2,
+        "why": "Steps match, but batch size changes from 256 to 512. This changes both exposure and updates."
+      },
+      {
+        "caption": "Training lengths are in thousands of steps.",
+        "columns": [
+          "System",
+          "K steps",
+          "Batch",
+          "Accuracy"
+        ],
+        "rows": [
+          [
+            "Base",
+            "40",
+            "512",
+            "83%"
+          ],
+          [
+            "New",
+            "40",
+            "512",
+            "85%"
+          ]
+        ],
+        "answer": 0,
+        "why": "Both steps and batch size match. New wins by 2 percentage points in this pair. One comparison cannot guarantee the same advantage on reruns."
+      },
+      {
+        "caption": "Each row is one training run.",
+        "columns": [
+          "System",
+          "Steps",
+          "Batch",
+          "Accuracy"
+        ],
+        "rows": [
+          [
+            "Base",
+            "40000",
+            "256",
+            "80%"
+          ],
+          [
+            "New",
+            "20000",
+            "256",
+            "83%"
+          ]
+        ],
+        "answer": 2,
+        "why": "The step counts differ. You can compare whole configurations, but the module effect remains confounded."
+      },
+      {
+        "caption": "Each row is one training run.",
+        "columns": [
+          "System",
+          "Steps",
+          "Batch",
+          "Accuracy"
+        ],
+        "rows": [
+          [
+            "Base",
+            "20000",
+            "512",
+            "83%"
+          ],
+          [
+            "New",
+            "20000",
+            "512",
+            "80%"
+          ]
+        ],
+        "answer": 1,
+        "why": "Both steps and batch size match. Base wins by 3 percentage points in this pair. One comparison cannot guarantee the same advantage on reruns."
+      }
+    ],
+    "probes": [
+      {
+        "context": "In another study the baseline scores 81% at 20k steps and the new module 84% at 40k. You want the extra gain from the module at 40k. You can afford one more run.",
+        "question": "Which run directly completes that comparison?",
+        "options": [
+          "Repeat the new module at 40k",
+          "Train the new module for 20k",
+          "Train the baseline to 40k with the same batch size, data and seed"
+        ],
+        "answer": 2,
+        "why": "The missing cell is the 40k baseline. Add it to compare both versions at the target duration.",
+        "feedback": [
+          "Replication checks variability but leaves the matched baseline missing.",
+          "This answers the question at 20k. The effect might vary with training length.",
+          "This supplies the control at the target duration."
+        ]
+      },
+      {
+        "context": "Assume the module has no effect on this run and all three points of gain come from extra training. Treat these runs as exactly reproducible.",
+        "question": "What baseline accuracy at 40k does this explanation predict?",
+        "options": [
+          "84%",
+          "81%",
+          "87%"
+        ],
+        "answer": 0,
+        "why": "With no module effect, the baseline should match the observed new run at 40k. This is a prediction to test.",
+        "feedback": [
+          "This attributes the whole difference to duration.",
+          "This would assign no gain to the longer training.",
+          "The 84% already includes the training gain."
+        ]
+      },
+      {
+        "context": "The new goal is accuracy at an equal compute budget. A baseline step costs one unit and a new-module step costs two. Each version must spend exactly 40k units with other settings fixed.",
+        "question": "Which training schedule fits?",
+        "options": [
+          "Baseline 40k steps, new 20k",
+          "Both run 40k steps",
+          "Baseline 20k steps, new 40k"
+        ],
+        "answer": 0,
+        "why": "40k × 1 and 20k × 2 use the same total compute. Matching compute can require unequal steps.",
+        "feedback": [
+          "Both spend exactly the target budget.",
+          "Equal steps double compute for the new module.",
+          "This spends 20k and 80k units."
+        ]
+      },
+      {
+        "context": "At equal training steps the new model gains two points but each step costs twice as much. The next comparison holds total compute fixed. There are no scores at shorter durations and no learning curves.",
+        "question": "What gain can be inferred at fixed total compute?",
+        "options": [
+          "Still two points",
+          "Unknown until shorter training is evaluated",
+          "Exactly one point"
+        ],
+        "answer": 1,
+        "why": "A compute cap changes the available steps. A learning curve is needed before extrapolating scores.",
+        "feedback": [
+          "The gain was observed at equal steps.",
+          "The score at the new budget is missing.",
+          "Double cost does not imply half the accuracy gain."
+        ]
+      }
+    ],
+    "lesson": "Write down the two runs you wish you could compare. The missing one is often the most useful next experiment.",
+    "discussion": "If the new module doubles cost per step, how would you design a fixed-compute comparison?"
+  }
+}

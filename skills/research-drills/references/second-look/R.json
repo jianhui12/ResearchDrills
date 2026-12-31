@@ -1,0 +1,519 @@
+{
+  "code": "R",
+  "zh": {
+    "topic": "流程诊断",
+    "title": "那句话消失在哪一步？",
+    "teaser": "候选里有原文，模型一定读到了吗？",
+    "setup": "20 道问答题都答错了，每题有一句唯一标记的支持原文。系统先检索，再把候选片段拼接并截断。最终输入只能来自候选池。按证据最早缺失的位置分组，完整保留仍答错的题单列。",
+    "question": "哪一组题最多？",
+    "options": [
+      "候选池里就没有原句",
+      "候选池里有，但没完整送进模型",
+      "原句完整送达，答案仍错"
+    ],
+    "states": [
+      {
+        "caption": "列出完整保留原句的题数。",
+        "columns": [
+          "位置",
+          "完整保留",
+          "总题数"
+        ],
+        "rows": [
+          [
+            "候选池",
+            "18",
+            "20"
+          ],
+          [
+            "最终输入",
+            "3",
+            "20"
+          ]
+        ],
+        "answer": 1,
+        "why": "候选池就缺失 2 题，拼接时又丢了 18 − 3 = 15 题，另有 3 题虽然带着原句仍答错。"
+      },
+      {
+        "caption": "列出缺失的题数。每行分母都为 20。",
+        "columns": [
+          "位置",
+          "缺失",
+          "总题数"
+        ],
+        "rows": [
+          [
+            "候选池",
+            "2",
+            "20"
+          ],
+          [
+            "最终输入",
+            "18",
+            "20"
+          ]
+        ],
+        "answer": 1,
+        "why": "候选池就缺失 2 题，拼接时又丢了 18 − 2 = 16 题，另有 2 题虽然带着原句仍答错。"
+      },
+      {
+        "caption": "列出完整保留原句的题数。",
+        "columns": [
+          "位置",
+          "完整保留",
+          "总题数"
+        ],
+        "rows": [
+          [
+            "候选池",
+            "20",
+            "20"
+          ],
+          [
+            "最终输入",
+            "18",
+            "20"
+          ]
+        ],
+        "answer": 2,
+        "why": "候选池就缺失 0 题，拼接时又丢了 20 − 18 = 2 题，另有 18 题虽然带着原句仍答错。"
+      },
+      {
+        "caption": "列出缺失的题数。每行分母都为 20。",
+        "columns": [
+          "位置",
+          "缺失",
+          "总题数"
+        ],
+        "rows": [
+          [
+            "候选池",
+            "2",
+            "20"
+          ],
+          [
+            "最终输入",
+            "17",
+            "20"
+          ]
+        ],
+        "answer": 1,
+        "why": "候选池就缺失 2 题，拼接时又丢了 18 − 3 = 15 题，另有 3 题虽然带着原句仍答错。"
+      },
+      {
+        "caption": "列出完整保留原句的题数。",
+        "columns": [
+          "位置",
+          "完整保留",
+          "总题数"
+        ],
+        "rows": [
+          [
+            "候选池",
+            "16",
+            "20"
+          ],
+          [
+            "最终输入",
+            "6",
+            "20"
+          ]
+        ],
+        "answer": 1,
+        "why": "候选池就缺失 4 题，拼接时又丢了 16 − 6 = 10 题，另有 6 题虽然带着原句仍答错。"
+      },
+      {
+        "caption": "列出完整保留原句的题数。",
+        "columns": [
+          "位置",
+          "完整保留",
+          "总题数"
+        ],
+        "rows": [
+          [
+            "候选池",
+            "5",
+            "20"
+          ],
+          [
+            "最终输入",
+            "2",
+            "20"
+          ]
+        ],
+        "answer": 0,
+        "why": "候选池就缺失 15 题，拼接时又丢了 5 − 2 = 3 题，另有 2 题虽然带着原句仍答错。"
+      },
+      {
+        "caption": "列出缺失的题数。每行分母都为 20。",
+        "columns": [
+          "位置",
+          "缺失",
+          "总题数"
+        ],
+        "rows": [
+          [
+            "候选池",
+            "1",
+            "20"
+          ],
+          [
+            "最终输入",
+            "10",
+            "20"
+          ]
+        ],
+        "answer": 2,
+        "why": "候选池就缺失 1 题，拼接时又丢了 19 − 10 = 9 题，另有 10 题虽然带着原句仍答错。"
+      },
+      {
+        "caption": "列出缺失的题数。每行分母都为 20。",
+        "columns": [
+          "位置",
+          "缺失",
+          "总题数"
+        ],
+        "rows": [
+          [
+            "候选池",
+            "14",
+            "20"
+          ],
+          [
+            "最终输入",
+            "17",
+            "20"
+          ]
+        ],
+        "answer": 0,
+        "why": "候选池就缺失 14 题，拼接时又丢了 6 − 3 = 3 题，另有 3 题虽然带着原句仍答错。"
+      }
+    ],
+    "probes": [
+      {
+        "context": "另有 20 题，原句都在输入末尾。你想区分模型是否受证据位置影响，还是只受段落内容影响。预算够跑两个版本。",
+        "question": "你会选哪一对输入？",
+        "options": [
+          "在完整输入中把末尾原句与开头等长中性句对调，其余内容和解码不变",
+          "把原句移到开头，同时删去一半干扰段",
+          "增加一倍检索条数，重新拼接和截断"
+        ],
+        "answer": 0,
+        "why": "保持原有段落集合，只对调两句的位置。这个比较能检验一次具体调序的影响。",
+        "feedback": [
+          "两版都保留了相同内容。",
+          "删段也可能带来改善。",
+          "候选集合和截断后的内容都会改变。"
+        ]
+      },
+      {
+        "context": "现在用完全相同的句子，只对调首尾两句。解码确定，评分规则不变。假设系统只依赖句子集合，与顺序完全无关。",
+        "question": "哪项预期最精确？",
+        "options": [
+          "两个版本都一定答对",
+          "同一道题两版答案相同，即使都答错",
+          "只要总正确率相同，每题答案都可能不同"
+        ],
+        "answer": 1,
+        "why": "顺序完全无关且解码确定时，同一集合给出的逐题答案应一致。交换后若有不同，只能说明这次调序有影响，仍不能推断阅读机制。",
+        "feedback": [
+          "顺序无关不保证答案正确。",
+          "逐题一致比总数相同更严格。",
+          "总数相同可能掩盖方向相反的变化。"
+        ]
+      },
+      {
+        "context": "另一批题的候选池都有原句，但拼接后都被截掉。换掉末尾片段再放回原句，答案可能因证据恢复而改善，也可能只因删掉了一段干扰文本。",
+        "question": "预算够跑两版。哪种对照能把这两种变化分开？",
+        "options": [
+          "放回原句和完全不动的输入比较",
+          "在同一位置分别换入原句和等长、不含答案的中性句",
+          "扩大输入上限并更换模型，再和原配置比较"
+        ],
+        "answer": 1,
+        "why": "两版删除同一段文字。中性替换提供了仅仅改写输入的参照。",
+        "feedback": [
+          "不动的输入同时保留了干扰段。",
+          "位置、长度与被删内容都对齐。",
+          "模型变化也可能带来差异。"
+        ]
+      },
+      {
+        "context": "对同一批题做原句恢复和等长中性替换。假设所有改善都来自移除干扰段，替进去的内容完全不起作用。解码确定。",
+        "question": "哪条观察最能反驳这个解释？",
+        "options": [
+          "两种替换在每题上都给出相同答案",
+          "两种替换都不比原输入好",
+          "相同位置和长度下，有些题只有放回原句才答对"
+        ],
+        "answer": 2,
+        "why": "如果只由删除引起改善，删除相同片段的两版应该逐题相同。只有原句能恢复的题说明替换内容有影响。",
+        "feedback": [
+          "这符合给出的解释。",
+          "都没有收益并不能区分内容和删除的作用。",
+          "这里观察到的差异来自替换内容。"
+        ]
+      }
+    ],
+    "lesson": "区分候选池、最终输入和答案。日志能定位证据在哪一步丢失，是否由此导致答错，还得做对照。",
+    "discussion": "如果原句补回后答案改善，你会用什么对照排除“删掉了一个干扰段”的解释？"
+  },
+  "en": {
+    "topic": "Pipeline diagnosis",
+    "title": "Where did the evidence go?",
+    "teaser": "A sentence made the shortlist. Did the model see it?",
+    "setup": "All 20 questions were answered incorrectly. Each has one marked supporting sentence. Retrieval feeds a candidate pool, then assembly clips the input. Input can only come from the pool. Group cases by the first loss, with intact but wrong cases counted separately.",
+    "question": "Which group is largest?",
+    "options": [
+      "Missing from the candidate pool",
+      "In the pool but lost during assembly",
+      "Present in the final input, still wrong"
+    ],
+    "states": [
+      {
+        "caption": "The audit counts questions with the full sentence.",
+        "columns": [
+          "Checkpoint",
+          "Present",
+          "Total"
+        ],
+        "rows": [
+          [
+            "Candidate pool",
+            "18",
+            "20"
+          ],
+          [
+            "Final input",
+            "3",
+            "20"
+          ]
+        ],
+        "answer": 1,
+        "why": "2 missed the pool, 18 − 3 = 15 were lost during assembly, and 3 reached the final input with the sentence intact."
+      },
+      {
+        "caption": "The audit counts missing evidence out of all 20 questions.",
+        "columns": [
+          "Checkpoint",
+          "Missing",
+          "Total"
+        ],
+        "rows": [
+          [
+            "Candidate pool",
+            "2",
+            "20"
+          ],
+          [
+            "Final input",
+            "18",
+            "20"
+          ]
+        ],
+        "answer": 1,
+        "why": "2 missed the pool, 18 − 2 = 16 were lost during assembly, and 2 reached the final input with the sentence intact."
+      },
+      {
+        "caption": "The audit counts questions with the full sentence.",
+        "columns": [
+          "Checkpoint",
+          "Present",
+          "Total"
+        ],
+        "rows": [
+          [
+            "Candidate pool",
+            "20",
+            "20"
+          ],
+          [
+            "Final input",
+            "18",
+            "20"
+          ]
+        ],
+        "answer": 2,
+        "why": "0 missed the pool, 20 − 18 = 2 were lost during assembly, and 18 reached the final input with the sentence intact."
+      },
+      {
+        "caption": "The audit counts missing evidence out of all 20 questions.",
+        "columns": [
+          "Checkpoint",
+          "Missing",
+          "Total"
+        ],
+        "rows": [
+          [
+            "Candidate pool",
+            "2",
+            "20"
+          ],
+          [
+            "Final input",
+            "17",
+            "20"
+          ]
+        ],
+        "answer": 1,
+        "why": "2 missed the pool, 18 − 3 = 15 were lost during assembly, and 3 reached the final input with the sentence intact."
+      },
+      {
+        "caption": "The audit counts questions with the full sentence.",
+        "columns": [
+          "Checkpoint",
+          "Present",
+          "Total"
+        ],
+        "rows": [
+          [
+            "Candidate pool",
+            "16",
+            "20"
+          ],
+          [
+            "Final input",
+            "6",
+            "20"
+          ]
+        ],
+        "answer": 1,
+        "why": "4 missed the pool, 16 − 6 = 10 were lost during assembly, and 6 reached the final input with the sentence intact."
+      },
+      {
+        "caption": "The audit counts questions with the full sentence.",
+        "columns": [
+          "Checkpoint",
+          "Present",
+          "Total"
+        ],
+        "rows": [
+          [
+            "Candidate pool",
+            "5",
+            "20"
+          ],
+          [
+            "Final input",
+            "2",
+            "20"
+          ]
+        ],
+        "answer": 0,
+        "why": "15 missed the pool, 5 − 2 = 3 were lost during assembly, and 2 reached the final input with the sentence intact."
+      },
+      {
+        "caption": "The audit counts missing evidence out of all 20 questions.",
+        "columns": [
+          "Checkpoint",
+          "Missing",
+          "Total"
+        ],
+        "rows": [
+          [
+            "Candidate pool",
+            "1",
+            "20"
+          ],
+          [
+            "Final input",
+            "10",
+            "20"
+          ]
+        ],
+        "answer": 2,
+        "why": "1 missed the pool, 19 − 10 = 9 were lost during assembly, and 10 reached the final input with the sentence intact."
+      },
+      {
+        "caption": "The audit counts missing evidence out of all 20 questions.",
+        "columns": [
+          "Checkpoint",
+          "Missing",
+          "Total"
+        ],
+        "rows": [
+          [
+            "Candidate pool",
+            "14",
+            "20"
+          ],
+          [
+            "Final input",
+            "17",
+            "20"
+          ]
+        ],
+        "answer": 0,
+        "why": "14 missed the pool, 6 − 3 = 3 were lost during assembly, and 3 reached the final input with the sentence intact."
+      }
+    ],
+    "probes": [
+      {
+        "context": "On another 20 questions the evidence is at the end. You suspect either position or just the set of passages matters. You can run two versions.",
+        "question": "Which pair of inputs would you try?",
+        "options": [
+          "Swap the evidence at the end with an equal-length neutral sentence at the start. Keep all content and decoding fixed.",
+          "Move evidence to the start and delete half the distractors",
+          "Double retrieval depth and assemble the inputs again"
+        ],
+        "answer": 0,
+        "why": "Retain the passage set and swap two positions. This tests the effect of that specific rearrangement.",
+        "feedback": [
+          "Both versions keep the same content.",
+          "Removing distractors could itself improve the answers.",
+          "The pool and surviving content can both change."
+        ]
+      },
+      {
+        "context": "Take identical sentences and swap only the first and last. Decoding is deterministic and scoring fixed. Assume outputs depend only on the set of sentences, never on order.",
+        "question": "Which prediction is most specific?",
+        "options": [
+          "Both versions must always be correct",
+          "Each pair has identical answers, even if both are wrong",
+          "Individual answers may all differ as long as accuracy is unchanged"
+        ],
+        "answer": 1,
+        "why": "A deterministic order-invariant system gives identical answers on each pair. A difference identifies sensitivity to this swap, without explaining the underlying process.",
+        "feedback": [
+          "Order invariance does not guarantee correctness.",
+          "Pairwise equality is stronger than matching totals.",
+          "Opposing changes can cancel in a total."
+        ]
+      },
+      {
+        "context": "On a different set, the evidence was retrieved but truncated. Replacing the last passage with it could help either by restoring evidence or just by removing a distractor.",
+        "question": "With two versions, which comparison separates these changes?",
+        "options": [
+          "Restore the evidence versus leaving input unchanged",
+          "Replace the same span with evidence or an equal-length neutral sentence containing no answer",
+          "Raise the length cap and change models, then compare with the original"
+        ],
+        "answer": 1,
+        "why": "Both versions remove the same text. The neutral replacement controls for editing the input.",
+        "feedback": [
+          "Unchanged input also retains the distractor.",
+          "The edit location, length and removed text are matched.",
+          "Changing models is another possible source."
+        ]
+      },
+      {
+        "context": "Compare restoration with an equal-length neutral edit on the same questions. Assume only removal of the old distractor matters and the replacement content has no effect. Decoding is deterministic.",
+        "question": "Which observation most directly challenges this account?",
+        "options": [
+          "Both edits give identical answers on every question",
+          "Neither edit improves over the original",
+          "With location and length held fixed, some questions recover only with the supporting sentence"
+        ],
+        "answer": 2,
+        "why": "A removal-only account predicts identical outcomes for matched deletions. Recovery unique to the evidence condition shows that replacement content matters.",
+        "feedback": [
+          "That is consistent with the account.",
+          "No benefit alone cannot separate the two effects.",
+          "The manipulation changes the replacement content."
+        ]
+      }
+    ],
+    "lesson": "Separate retrieval, final input and the answer. Logs locate missing evidence. A controlled comparison is needed to see whether the loss affected answers.",
+    "discussion": "If restoring evidence helps, how would you rule out the effect of removing a distractor?"
+  }
+}

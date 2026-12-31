@@ -1,0 +1,471 @@
+{
+  "code": "W",
+  "zh": {
+    "topic": "结论写作",
+    "title": "这句话能写进摘要吗？",
+    "teaser": "同样相差几分，研究设计决定你能把话说到哪一步。",
+    "setup": "研究者试用一张写作清单。所有学生都按分配完成任务，使用同一匿名评分标准，无缺失、无组间干扰。除了下表说明的安排，其他教学条件保持一致。仅讨论这次研究的设计。",
+    "question": "摘要中哪种表述最符合设计？",
+    "options": [
+      "把组间差报告为随机分配下的效应估计",
+      "报告自选两组之间的相关差异",
+      "报告同一班前后的分数变化"
+    ],
+    "states": [
+      {
+        "caption": "学生通过随机抽签分成两组，两组都只测一次。",
+        "columns": [
+          "组别",
+          "平均分"
+        ],
+        "rows": [
+          [
+            "有清单",
+            "78"
+          ],
+          [
+            "无清单",
+            "71"
+          ]
+        ],
+        "answer": 0,
+        "why": "随机分配下，组间差 7 分是本次提供清单的效应估计。没有给出不确定性，不能据此断定一定有效。"
+      },
+      {
+        "caption": "学生自行决定是否用清单，两组都只测一次。",
+        "columns": [
+          "组别",
+          "平均分"
+        ],
+        "rows": [
+          [
+            "有清单",
+            "78"
+          ],
+          [
+            "无清单",
+            "71"
+          ]
+        ],
+        "answer": 1,
+        "why": "自选两组相差 7 分。原有能力或投入程度可能不同，无法把差距全归给清单。"
+      },
+      {
+        "caption": "学生通过随机抽签分成两组，两组都只测一次。",
+        "columns": [
+          "组别",
+          "平均分"
+        ],
+        "rows": [
+          [
+            "无清单",
+            "71"
+          ],
+          [
+            "有清单",
+            "78"
+          ]
+        ],
+        "answer": 0,
+        "why": "随机分配下，组间差 7 分是本次提供清单的效应估计。没有给出不确定性，不能据此断定一定有效。"
+      },
+      {
+        "caption": "同一班学生先写一稿，再拿到清单修改。没有平行对照组。",
+        "columns": [
+          "时间",
+          "平均分"
+        ],
+        "rows": [
+          [
+            "拿到清单后",
+            "80"
+          ],
+          [
+            "拿到清单前",
+            "72"
+          ]
+        ],
+        "answer": 2,
+        "why": "同一班修改后提高了 8 分。单靠反复练习或额外时间也可能进步。"
+      },
+      {
+        "caption": "学生自行决定是否用清单，两组都只测一次。",
+        "columns": [
+          "组别",
+          "平均分"
+        ],
+        "rows": [
+          [
+            "无清单",
+            "80"
+          ],
+          [
+            "有清单",
+            "84"
+          ]
+        ],
+        "answer": 1,
+        "why": "自选两组相差 4 分。原有能力或投入程度可能不同，无法把差距全归给清单。"
+      },
+      {
+        "caption": "学生通过随机抽签分成两组，两组都只测一次。",
+        "columns": [
+          "组别",
+          "平均分"
+        ],
+        "rows": [
+          [
+            "有清单",
+            "82"
+          ],
+          [
+            "无清单",
+            "74"
+          ]
+        ],
+        "answer": 0,
+        "why": "随机分配下，组间差 8 分是本次提供清单的效应估计。没有给出不确定性，不能据此断定一定有效。"
+      },
+      {
+        "caption": "同一班学生先写一稿，再拿到清单修改。没有平行对照组。",
+        "columns": [
+          "时间",
+          "平均分"
+        ],
+        "rows": [
+          [
+            "拿到清单前",
+            "68"
+          ],
+          [
+            "拿到清单后",
+            "79"
+          ]
+        ],
+        "answer": 2,
+        "why": "同一班修改后提高了 11 分。单靠反复练习或额外时间也可能进步。"
+      },
+      {
+        "caption": "学生自行决定是否用清单，两组都只测一次。",
+        "columns": [
+          "组别",
+          "平均分"
+        ],
+        "rows": [
+          [
+            "有清单",
+            "75"
+          ],
+          [
+            "无清单",
+            "71"
+          ]
+        ],
+        "answer": 1,
+        "why": "自选两组相差 4 分。原有能力或投入程度可能不同，无法把差距全归给清单。"
+      }
+    ],
+    "probes": [
+      {
+        "context": "编辑追问，写作清单和多一次修改机会，究竟哪个起了作用？新班级有一次统一的修改课，允许调整发放方式。",
+        "question": "哪种安排最能区分清单内容与修改机会？",
+        "options": [
+          "随机发清单或中性说明，给两组同等修改时间，匿名评分",
+          "只给清单组再修改一次，比较两组终稿",
+          "让学生自选清单，比较清单使用者和其他人"
+        ],
+        "answer": 0,
+        "why": "两组都能修改，区别集中在拿到什么材料。随机发放减少了主动选择带来的混淆。",
+        "feedback": [
+          "修改机会和评分条件都一致。",
+          "清单和修改机会仍捆在一起。",
+          "自选可能同时反映学习动机。"
+        ]
+      },
+      {
+        "context": "设想随机比较中两组修改时间相同。假设额外修改机会能带来进步，但清单本身对任何人都没有额外作用。",
+        "question": "这个解释对两组平均进步幅度的期望值有什么预测？",
+        "options": [
+          "清单组期望进步更多",
+          "两组期望进步相同，实际样本可不同",
+          "每个学生都必须进步相同分数"
+        ],
+        "answer": 1,
+        "why": "两组都有同等修改机会。若清单没有额外作用，随机分配下的期望差为零。有限样本仍可有差别。",
+        "feedback": [
+          "这个解释没有额外的清单效应。",
+          "期望差为零允许样本波动。",
+          "组平均的期望没有限制每个学生的进步幅度。"
+        ]
+      },
+      {
+        "context": "写作组随机发放清单。部分拿到清单的人没用，研究者仍然拿到了所有人的终稿分数。现在要估计“发放清单”这一安排的效果。",
+        "question": "哪种比较保留了最初的随机分配？",
+        "options": [
+          "只分析拿到而且使用清单的人",
+          "按实际使用情况重新分组",
+          "按最初分配比较所有人，包括拿到却没用的人"
+        ],
+        "answer": 2,
+        "why": "按原分配分析，估计的是提供清单的效果。实际是否使用可能受到动机影响。",
+        "feedback": [
+          "这一小组缺少随机形成的对照。",
+          "按使用分组引入了自选。",
+          "原分配保留，未使用者仍在发放组。"
+        ]
+      },
+      {
+        "context": "一个独立例子中，假设发放本身没有直接作用，只有真正使用清单的人才会因使用而多得 4 分。发放组恰有一半使用，对照组无人使用。两组原本平均分相同。",
+        "question": "按发放分组，平均分差应当是多少？",
+        "options": [
+          "2 分",
+          "4 分",
+          "0 分"
+        ],
+        "answer": 0,
+        "why": "发放组一半人多得 4 分，另一半没有额外增益，组平均增加 0.5 × 4 = 2 分。",
+        "feedback": [
+          "这是按发放分组的平均作用。",
+          "4 分是使用者的个体收益。",
+          "未使用者没有收益，并不抵消使用者的增益。"
+        ]
+      }
+    ],
+    "lesson": "先看清谁和谁比、怎样分配，再挑动词。随机比较可提供效应估计，样本的不确定性和结论的适用范围仍要说明。",
+    "discussion": "试写一句摘要结论，既给出差值，又保留研究对象和比较方式。"
+  },
+  "en": {
+    "topic": "Writing claims",
+    "title": "Can we put that in the abstract?",
+    "teaser": "Similar score gaps can justify very different sentences.",
+    "setup": "Researchers test a writing checklist. Everyone followed their assignment, with anonymous grading, complete outcomes and no spillover. Other teaching conditions were held fixed. Consider only the design in this study.",
+    "question": "Which abstract wording best fits this design?",
+    "options": [
+      "Report the group gap as a randomized effect estimate",
+      "Report an association between self-selected groups",
+      "Report the change over time in one class"
+    ],
+    "states": [
+      {
+        "caption": "Students were randomly assigned to two groups. Both groups took one test.",
+        "columns": [
+          "Group",
+          "Mean score"
+        ],
+        "rows": [
+          [
+            "Checklist",
+            "78"
+          ],
+          [
+            "No checklist",
+            "71"
+          ]
+        ],
+        "answer": 0,
+        "why": "With random assignment, the 7-point gap estimates the effect of offering the checklist here. Its uncertainty is unknown."
+      },
+      {
+        "caption": "Students chose whether to use the checklist. Both groups took one test.",
+        "columns": [
+          "Group",
+          "Mean score"
+        ],
+        "rows": [
+          [
+            "Checklist",
+            "78"
+          ],
+          [
+            "No checklist",
+            "71"
+          ]
+        ],
+        "answer": 1,
+        "why": "The self-selected groups differ by 7 points. Prior ability or effort could differ too."
+      },
+      {
+        "caption": "Students were randomly assigned to two groups. Both groups took one test.",
+        "columns": [
+          "Group",
+          "Mean score"
+        ],
+        "rows": [
+          [
+            "No checklist",
+            "71"
+          ],
+          [
+            "Checklist",
+            "78"
+          ]
+        ],
+        "answer": 0,
+        "why": "With random assignment, the 7-point gap estimates the effect of offering the checklist here. Its uncertainty is unknown."
+      },
+      {
+        "caption": "One class wrote a draft and then revised with the checklist. There was no parallel control group.",
+        "columns": [
+          "Time",
+          "Mean score"
+        ],
+        "rows": [
+          [
+            "After",
+            "80"
+          ],
+          [
+            "Before",
+            "72"
+          ]
+        ],
+        "answer": 2,
+        "why": "Scores rose 8 points after revision. Extra practice or time could explain improvement."
+      },
+      {
+        "caption": "Students chose whether to use the checklist. Both groups took one test.",
+        "columns": [
+          "Group",
+          "Mean score"
+        ],
+        "rows": [
+          [
+            "No checklist",
+            "80"
+          ],
+          [
+            "Checklist",
+            "84"
+          ]
+        ],
+        "answer": 1,
+        "why": "The self-selected groups differ by 4 points. Prior ability or effort could differ too."
+      },
+      {
+        "caption": "Students were randomly assigned to two groups. Both groups took one test.",
+        "columns": [
+          "Group",
+          "Mean score"
+        ],
+        "rows": [
+          [
+            "Checklist",
+            "82"
+          ],
+          [
+            "No checklist",
+            "74"
+          ]
+        ],
+        "answer": 0,
+        "why": "With random assignment, the 8-point gap estimates the effect of offering the checklist here. Its uncertainty is unknown."
+      },
+      {
+        "caption": "One class wrote a draft and then revised with the checklist. There was no parallel control group.",
+        "columns": [
+          "Time",
+          "Mean score"
+        ],
+        "rows": [
+          [
+            "Before",
+            "68"
+          ],
+          [
+            "After",
+            "79"
+          ]
+        ],
+        "answer": 2,
+        "why": "Scores rose 11 points after revision. Extra practice or time could explain improvement."
+      },
+      {
+        "caption": "Students chose whether to use the checklist. Both groups took one test.",
+        "columns": [
+          "Group",
+          "Mean score"
+        ],
+        "rows": [
+          [
+            "Checklist",
+            "75"
+          ],
+          [
+            "No checklist",
+            "71"
+          ]
+        ],
+        "answer": 1,
+        "why": "The self-selected groups differ by 4 points. Prior ability or effort could differ too."
+      }
+    ],
+    "probes": [
+      {
+        "context": "An editor asks whether the checklist helped or students just had another chance to revise. A new class gets a common revision session.",
+        "question": "Which comparison best separates the checklist content from the opportunity to revise?",
+        "options": [
+          "Randomize checklist or neutral instructions, with equal revision time and blinded grading",
+          "Only the checklist group revises again, then compare final drafts",
+          "Let students opt in and compare users with others"
+        ],
+        "answer": 0,
+        "why": "Both groups revise, so the contrast is the material received. Random assignment limits self-selection.",
+        "feedback": [
+          "Revision and assessment are matched.",
+          "Checklist and revision opportunity still move together.",
+          "Opting in can reflect motivation."
+        ]
+      },
+      {
+        "context": "Imagine a randomized comparison with equal revision time. Assume extra revision helps, while the checklist adds nothing for anyone.",
+        "question": "What does this predict about the two expected average gains?",
+        "options": [
+          "A larger expected gain with the checklist",
+          "Equal expected gains, though samples may differ",
+          "Every student must gain the same number of points"
+        ],
+        "answer": 1,
+        "why": "With equal revision opportunities and no added checklist effect, the expected randomized contrast is zero. Finite samples may differ.",
+        "feedback": [
+          "That account has no extra checklist effect.",
+          "A zero expected gap allows sampling variation.",
+          "Group expectations do not fix individual gains."
+        ]
+      },
+      {
+        "context": "A lab randomly offers a checklist. Some recipients do not use it. Final scores are available for everyone. The target is the effect of offering the checklist.",
+        "question": "Which comparison preserves the randomized assignment?",
+        "options": [
+          "Analyze only recipients who used it",
+          "Regroup by actual use",
+          "Compare everyone by original assignment, including nonusers"
+        ],
+        "answer": 2,
+        "why": "Original assignment estimates the effect of the offer. Actual use may depend on motivation.",
+        "feedback": [
+          "This subset lacks a randomized comparison.",
+          "Grouping by use introduces self-selection.",
+          "Nonusers stay in their assigned group."
+        ]
+      },
+      {
+        "context": "In a separate example the offer has no direct effect. Anyone using the checklist gains four points from use. Exactly half of the offered group uses it, and no control does. Both groups would otherwise have the same mean.",
+        "question": "What gap do you predict between the originally assigned groups?",
+        "options": [
+          "2 points",
+          "4 points",
+          "0 points"
+        ],
+        "answer": 0,
+        "why": "Half gain four points and half gain nothing extra. The average gain is 0.5 × 4 = 2.",
+        "feedback": [
+          "This is the average effect of the offer.",
+          "Four points is the individual gain for users.",
+          "Nonusers do not cancel the users’ gain."
+        ]
+      }
+    ],
+    "lesson": "Check who was compared and how assignment worked before choosing a verb. A randomized estimate still has uncertainty and a limited scope.",
+    "discussion": "Write one abstract sentence that keeps the gap, population and comparison visible."
+  }
+}

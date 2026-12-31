@@ -231,10 +231,26 @@
         </aside>
       </form>`;
   }
+  function branchSource(key) {
+    if (!window.SecondLook.valid(key)) return card(key);
+    const d = RD.looks.deck(key);
+    return {
+      id: key,
+      title: d.title + ' · ' + key,
+      context: d.steps[0].context,
+      columns: d.steps[0].columns,
+      rows: d.steps[0].rows,
+      starting: d.steps[0].caption,
+      question: d.discussion,
+    };
+  }
   function fork(c, itemId, f = null) {
     const r = itemId ? db.past.find((i) => i.id === itemId)?.run : read(c.id);
     const evidence =
       f?.evidence ??
+      (c.question && window.SecondLook.valid(c.id)
+        ? t('原题追问', 'Practice question') + ' · ' + c.question
+        : null) ??
       (r?.trials || [])
         .map((tr) => {
           const e = E.lookup(c, tr.id);
@@ -253,6 +269,7 @@
       f ? t('编辑实验分支', 'Edit research branch') : t('新建实验分支', 'Open a research branch'),
       `<form id="fork"><div class="overline">${ic('branch')} ${h(c.title)}</div>
       <p>${t('这个问题还没有测过。先留下实验计划，未来拿到结果后再补充。', 'This test has no result yet. Save a plan now and bring back the evidence later.')}</p>
+      ${window.SecondLook.valid(c.id) ? `<div class="tip">${h(c.question)}</div>` : ''}
       ${input('test', t('实验名称', 'Test name'), f?.test || '', 80, t('下一项值得做的检验', 'The next test worth running'))}
       ${input('hypothesis', t('我的假设', 'My hypothesis'), f?.hypothesis || '', 240, t('写出你的预期', 'What do you expect?'), 2)}
       ${input('method', t('最小对照与预算', 'Control and budget'), f?.method || '', 600, t('改动哪一项，固定什么，最多花多少？', 'What changes, what stays fixed and at what cost?'), 2)}
@@ -282,7 +299,7 @@
     ].join('\n');
   }
   function convert(f) {
-    const c = card(f.caseId),
+    const c = branchSource(f.caseId),
       a = emptyDraft();
     a.title = f.test;
     a.claim = f.hypothesis;
@@ -290,6 +307,7 @@
     a.context = [
       t('原挑战', 'Parent drill') + ' · ' + c.title,
       c.context,
+      c.starting,
       c.columns.join(' | '),
       ...c.rows.map((r) => r.join(' | ')),
       f.evidence,
@@ -309,7 +327,7 @@
     );
   }
   function branchCard(f) {
-    const c = card(f.caseId);
+    const c = branchSource(f.caseId);
     return `<article class="panel log-row">${ic('branch', 21)}<div class="log-copy">
       <div class="mini-meta">${h(c?.title || f.title)}<i></i>${date(f.created)}</div><h2>${h(f.test)}</h2>
       <p>${h(f.hypothesis)}</p>
@@ -328,10 +346,11 @@
   function log() {
     const active = Object.values(db.active);
     const groups = [
-      ['all', t('全部', 'All'), active.length + db.past.length + db.forks.length],
+      ['all', t('全部', 'All'), active.length + db.past.length + db.forks.length + RD.looks.count()],
       ['active', t('进行中', 'Active'), active.length],
       ['past', t('复盘', 'Recaps'), db.past.length],
       ['forks', t('实验分支', 'Branches'), db.forks.length],
+      ['looks', t('改判练习', 'Second Look'), RD.looks.count()],
     ];
     const show = (key) => v.filter === 'all' || v.filter === key;
     const row = (run, item) => {
@@ -346,6 +365,7 @@
           ${item ? btn('deleteRun', t('删除', 'Delete'), 'text-btn minor', item.id) : ''}</div></article>`;
     };
     const content = [
+      show('looks') ? RD.looks.log() : '',
       show('active') ? active.map((r) => row(r)).join('') : '',
       show('forks') ? db.forks.map(branchCard).join('') : '',
       show('past') ? db.past.map((item) => row(item.run, item)).join('') : '',
@@ -490,10 +510,10 @@
         break;
       }
       case 'fork':
-        fork(card(key), target.dataset.at);
+        fork(branchSource(key), target.dataset.at);
         break;
       case 'editFork':
-        fork(card(f.caseId), f.original, f);
+        fork(branchSource(f.caseId), f.original, f);
         break;
       case 'exportFork':
         download(f.id + '.md', branchNote(f), 'text/markdown');

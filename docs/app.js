@@ -28,14 +28,16 @@
   const nav = (r, label, active) =>
     `<a href="#${r}" ${active ? 'aria-current="page"' : ''}>${label}</a>`;
   function header(page) {
+    const second = ['looks', 'meet', 'round', 'join', 'review'].includes(page);
+    if (page === 'join' || page === 'meet') return RD.meeting.top(page);
     return `<header class="site-head"><div class="wrap bar">
       <a href="#home" class="brand">${logo}ResearchDrills</a>
-      <nav>${nav('home', t('挑战库', 'Challenges'), !['log', 'make'].includes(page))}${nav('log', t('实验记录', 'Lab notebook'), page === 'log')}${nav('make', t('创建挑战', 'Create a drill'), page === 'make')}</nav>
+      <nav>${nav('home', t('挑战库', 'Challenges'), !second && !['log', 'make'].includes(page))}${nav('looks', t('改判练习', 'Second Look'), second)}${nav('log', t('实验记录', 'Lab notebook'), page === 'log')}${nav('make', t('创建挑战', 'Create a drill'), page === 'make')}</nav>
       <div class="tools">${btn('skill', ic('spark', 17) + t('获取 Skill', 'Get Skill'), 'skill-btn')}
        ${btn('language', ic('globe', 17) + t('EN', '中文'), 'lang', '', `aria-label="${t('Switch to English', '切换至中文')}"`)}
        ${link(repo, ic('github', 23) + '<span class="sr">GitHub</span>', 'gh-link')}</div></div></header>`;
   }
-  const footer = () => `<footer class="wrap site-foot"><span>ResearchDrills <b>v0.1.0</b></span>
+  const footer = () => `<footer class="wrap site-foot"><span>ResearchDrills <b>v0.2.0</b></span>
     <span class="${RD.isLocal() ? '' : 'hot'}">${ic('lock', 14)}${RD.isLocal() ? t('记录保存在此浏览器', 'Saved in this browser') : t('存储不可用，请及时导出', 'Storage unavailable. Export to keep your work.')}</span>
     ${btn('help', t('玩法说明', 'How to play'), 'text-btn')}${link(repo, 'GitHub ' + ic('ext', 14))}</footer>`;
   const entry = (c) =>
@@ -60,26 +62,23 @@
     </article>`;
   }
   function home() {
-    const [a, ...rest] = window.DRILLS[db.lang];
-    return `<section class="hero">
-      <div class="art-zone">${window.art.hero()}</div>
-      <div class="hero-info">
-      <div class="eyebrow"><span>${ic('spark', 16)} ${t('精选挑战', 'FEATURED')}</span><i></i> ${t('论文复盘', 'Paper replay')}</div>
-      <h1>${t('注意力头，<wbr>越多越好吗？', 'Are more heads<br>always better?')}</h1>
-      <p>${h(a.intro)}</p>
-      <div class="hero-meta">${ic('time', 17)}${t('约 4 分钟', '4 min')}${ic('flask', 17)}${t('2 次实验机会', '2 experiments')}${ic('book', 17)}Vaswani et al., 2017</div>
-      <div class="actions"><a href="#play/attention" class="btn lime">${entry(a)} ${ic('arrow', 20)}</a>${btn('help', ic('help', 18) + t('怎么玩', 'How to play'), 'text-btn bright')}</div>
-      </div>
-    </section>
-    <section class="shelf"><div class="section-head"><h2>${t('更多挑战', 'More challenges')}</h2>
+    return `${RD.looks.hero()}
+    <section class="shelf"><div class="section-head"><h2>${t('实验挑战', 'Experiment challenges')}</h2>
       ${btn('import', ic('upload', 16) + t('导入挑战', 'Import drill'), 'text-btn import')}</div>
-    <div class="tiles">${rest.map((c, i) => tile(c, i + 2)).join('')}</div></section>
+    <div class="tiles classics">${window.DRILLS[db.lang].map((c, i) => tile(c, i + 1)).join('')}</div></section>
     ${db.custom.length ? `<section class="shelf" id="mine"><div class="section-head"><h2>${t('我的挑战', 'My drills')}</h2><span>${db.custom.length}</span></div><div class="tiles">${db.custom.map(tile).join('')}</div></section>` : ''}
     <a class="create-banner" href="#make"><span class="banner-plus">${ic('plus', 27)}</span><div><h3>${t('把你的实验变成挑战', 'Turn your own experiment into a drill')}</h3>
     <p>${t('留下一段真实的研究记录，让别人走一遍你的决策。', 'Bring a real result and let someone else take the next step.')}</p></div>${ic('arrow', 22)}</a>`;
   }
   function help() {
     const intro = [
+      [
+        t('改判练习如何玩？', 'How does Second Look work?'),
+        t(
+          '先判断一份材料，再分别看两份独立更新。最后选实验、做预测，五步结束一起复盘。分享同一题号即可和朋友对照选择。',
+          'Start with one record and judge two independent updates. Choose a test and predict a result before reviewing all five steps. Share a key to compare choices.'
+        ),
+      ],
       [
         t('看材料，写下第一判断', 'Commit to a first impression'),
         t(
@@ -124,11 +123,18 @@
   function skill() {
     const { 0: page, 1: id } = route();
     const current = page === 'play' ? card(id) : null;
+    const key =
+      page === 'review'
+        ? RD.looks.byID(id)?.key
+        : window.SecondLook.valid(id)
+          ? id
+          : window.SecondLook.today();
+    const lookKey = key || window.SecondLook.today();
     modal(
       t('用 AI 陪练', 'Practice with AI'),
       `<h3>${t('在普通对话里开始', 'Start in a regular chat')}</h3>
       <p>${t('选择一题，复制自带数据的指令到 ChatGPT、Claude 或其他聊天工具。请直接粘贴，文本末尾含答案。', 'Choose a drill and paste the self-contained prompt into ChatGPT, Claude or another assistant. Paste directly to avoid spoilers at the end.')}</p>
-      <label class="field"><span>${t('选择挑战', 'Challenge')}</span><select id="aiCase">${[...window.DRILLS[db.lang], ...db.custom].map((c) => `<option value="${c.id}" ${c.id === current?.id ? 'selected' : ''}>${h(c.title)}</option>`).join('')}</select></label>
+      <label class="field"><span>${t('选择挑战', 'Challenge')}</span><select id="aiCase"><option value="${lookKey}">${t('改判练习', 'Second Look')} · ${lookKey} · ${h(RD.looks.deck(lookKey).title)}</option>${[...window.DRILLS[db.lang], ...db.custom].map((c) => `<option value="${c.id}" ${c.id === current?.id ? 'selected' : ''}>${h(c.title)}</option>`).join('')}</select></label>
       ${btn('prompt', ic('copy') + t('复制陪练指令', 'Copy practice prompt'), 'btn primary')}
       <p class="subtle">${t('只复制所选题包，不包含你的作答。请先确认自制题可与对应平台分享。', 'Copies the selected case only, without your responses. Check permissions before sharing a custom drill.')}</p>
       <hr><h3>${t('安装 ResearchDrills Skill', 'Install the ResearchDrills skill')}</h3>
@@ -147,12 +153,22 @@
     );
   }
   function draw(top = false) {
-    const [page, id] = route();
+    let [page, id] = route();
+    if (page === 'daily') {
+      page = 'round';
+      id = window.SecondLook.today();
+      try {
+        history.replaceState(null, '', '#round/' + id);
+      } catch {}
+    }
     document.documentElement.lang = db.lang === 'zh' ? 'zh-CN' : 'en';
     const c = card(id);
     const item = db.past.find((x) => x.id === id);
     let body, title;
-    if (page === 'play' && c) {
+    const extra = RD.looks.screen(page, id);
+    if (extra) {
+      [body, title] = extra;
+    } else if (page === 'play' && c) {
       body = RD.play(c);
       title = c.title;
     } else if (page === 'result' && item && card(item.run.caseId)) {
@@ -173,7 +189,9 @@
     }
     document.title = title + ' · ResearchDrills';
     root.innerHTML =
-      header(page) + `<main class="wrap" id="main" tabindex="-1">${body}</main>` + footer();
+      header(page) +
+      `<main class="wrap" id="main" tabindex="-1">${body}</main>` +
+      (['join', 'meet'].includes(page) ? '' : footer());
     if (page === 'make') RD.paintPreview();
     if (top) {
       window.scrollTo(0, 0);
@@ -182,6 +200,7 @@
   }
   window.addEventListener('hashchange', () => {
     close();
+    RD.meeting.onRoute();
     Object.assign(v, { sel: '', route: '', filter: 'all' });
     draw(true);
   });
@@ -193,10 +212,13 @@
     if (act === 'close') close();
     else if (act === 'help') help();
     else if (act === 'skill') skill();
-    else if (act === 'prompt') RD.copy(prompt(card(document.getElementById('aiCase').value)));
-    else if (act === 'language') {
-      const form = document.querySelector('#belief, #conclude');
-      const chosen = form?.querySelector(':checked')?.value;
+    else if (act === 'prompt') {
+      const value = document.getElementById('aiCase').value;
+      RD.copy(window.SecondLook.valid(value) ? RD.looks.prompt(value) : prompt(card(value)));
+    } else if (act === 'language') {
+      const form = document.querySelector('#belief, #conclude, #lookForm');
+      const chosen = form?.querySelector('[name=pick]:checked')?.value;
+      const confidence = form?.querySelector('[name=sure]:checked')?.value;
       const note = form?.querySelector('textarea')?.value;
       const opened = form?.querySelector('details')?.open;
       db.lang = t('en', 'zh');
@@ -210,15 +232,26 @@
       if (form) {
         const next = document.getElementById(form.id);
         if (chosen != null) next.querySelectorAll('input')[Number(chosen)].checked = true;
+        if (confidence) next.querySelectorAll('[name=sure]')[Number(confidence) - 1].checked = true;
         if (note) next.querySelector('textarea').value = note;
         if (opened) next.querySelector('details').open = true;
       }
     } else if (act === 'import') document.getElementById('importFile').click();
-    else if (!RD.playClick(act, key, target)) RD.creatorClick(act, key, target);
+    else if (
+      !RD.looks.click(act, key) &&
+      !RD.meeting.click(act, key, target) &&
+      !RD.playClick(act, key, target)
+    )
+      RD.creatorClick(act, key, target);
   });
   document.addEventListener('submit', (ev) => {
     ev.preventDefault();
-    if (!RD.playSubmit(ev.target)) RD.creatorSubmit(ev.target);
+    if (
+      !RD.looks.submit(ev.target, ev.submitter) &&
+      !RD.meeting.submit(ev.target) &&
+      !RD.playSubmit(ev.target)
+    )
+      RD.creatorSubmit(ev.target);
   });
   dlg.addEventListener('click', (event) => {
     if (event.target !== dlg) return;

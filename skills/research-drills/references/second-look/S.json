@@ -1,0 +1,535 @@
+{
+  "code": "S",
+  "zh": {
+    "topic": "配对实验",
+    "title": "五次训练，赢了几次？",
+    "teaser": "均值上升，背后可能只有一次大胜。",
+    "setup": "对每个种子，新版和基线使用相同的数据顺序。分数越高越好。团队规定，平均差必须为正，且新版在五对里至少赢四对才进入下一轮。平局不算赢。",
+    "question": "按这份记录，应如何判定？",
+    "options": [
+      "平均提高，也至少赢了四次",
+      "平均提高，但赢了不到四次",
+      "平均没有提高"
+    ],
+    "states": [
+      {
+        "caption": "本表用新版减基线，单位为百分点。",
+        "columns": [
+          "种子",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "rows": [
+          [
+            "差值",
+            "1",
+            "2",
+            "1",
+            "0",
+            "1"
+          ]
+        ],
+        "answer": 0,
+        "why": "统一按新版减基线，平均差为 5 ÷ 5 = 1 个百分点。新版严格获胜 4 次。两条规则都满足。"
+      },
+      {
+        "caption": "本表用新版减基线，单位为百分点。",
+        "columns": [
+          "种子",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "rows": [
+          [
+            "差值",
+            "0",
+            "-1",
+            "0",
+            "-1",
+            "7"
+          ]
+        ],
+        "answer": 1,
+        "why": "统一按新版减基线，平均差为 5 ÷ 5 = 1 个百分点。新版严格获胜 1 次。平均有收益，但获胜不足 4 次。"
+      },
+      {
+        "caption": "注意，本表用基线减新版，单位为百分点。",
+        "columns": [
+          "种子",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "rows": [
+          [
+            "差值",
+            "-1",
+            "-2",
+            "-1",
+            "0",
+            "-1"
+          ]
+        ],
+        "answer": 0,
+        "why": "统一按新版减基线，平均差为 5 ÷ 5 = 1 个百分点。新版严格获胜 4 次。两条规则都满足。"
+      },
+      {
+        "caption": "本表用新版减基线，单位为百分点。",
+        "columns": [
+          "种子",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "rows": [
+          [
+            "差值",
+            "1",
+            "0",
+            "1",
+            "0",
+            "-4"
+          ]
+        ],
+        "answer": 2,
+        "why": "统一按新版减基线，平均差为 -2 ÷ 5 = -0.4 个百分点。新版严格获胜 2 次。平均收益未过零。"
+      },
+      {
+        "caption": "注意，本表用基线减新版，单位为百分点。",
+        "columns": [
+          "种子",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "rows": [
+          [
+            "差值",
+            "-1",
+            "-1",
+            "-1",
+            "-1",
+            "5"
+          ]
+        ],
+        "answer": 2,
+        "why": "统一按新版减基线，平均差为 -1 ÷ 5 = -0.2 个百分点。新版严格获胜 4 次。平均收益未过零。"
+      },
+      {
+        "caption": "注意，本表用基线减新版，单位为百分点。",
+        "columns": [
+          "种子",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "rows": [
+          [
+            "差值",
+            "0",
+            "0",
+            "0",
+            "0",
+            "-5"
+          ]
+        ],
+        "answer": 1,
+        "why": "统一按新版减基线，平均差为 5 ÷ 5 = 1 个百分点。新版严格获胜 1 次。平均有收益，但获胜不足 4 次。"
+      },
+      {
+        "caption": "本表用新版减基线，单位为百分点。",
+        "columns": [
+          "种子",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "rows": [
+          [
+            "差值",
+            "3",
+            "2",
+            "-1",
+            "-1",
+            "-3"
+          ]
+        ],
+        "answer": 2,
+        "why": "统一按新版减基线，平均差为 0 ÷ 5 = 0 个百分点。新版严格获胜 2 次。平均收益未过零。"
+      },
+      {
+        "caption": "本表用新版减基线，单位为百分点。",
+        "columns": [
+          "种子",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "rows": [
+          [
+            "差值",
+            "1",
+            "1",
+            "1",
+            "0",
+            "2"
+          ]
+        ],
+        "answer": 0,
+        "why": "统一按新版减基线，平均差为 5 ÷ 5 = 1 个百分点。新版严格获胜 4 次。两条规则都满足。"
+      }
+    ],
+    "probes": [
+      {
+        "context": "另一篇报告只给出两种方法各自最好的成绩。你想检验优势是否只来自幸运的一次训练，预算为十次训练。",
+        "question": "哪种安排最适合检查逐次差异？",
+        "options": [
+          "各跑五次，只保留两组的最高分",
+          "新版跑九次，对照组只跑一次",
+          "提前选五个种子，两种方法逐个配对，各保存全部结果"
+        ],
+        "answer": 2,
+        "why": "每个种子内部都有对照，既能看到赢了几次，也能看到一次大胜对平均差的影响。",
+        "feedback": [
+          "只报告最好的一次会再次隐藏波动。",
+          "只有一条基线记录，无法形成五对。",
+          "五对都保留，才看得到差异分布。"
+        ]
+      },
+      {
+        "context": "设想另一轮的五个配对差都是新版减基线，单位为百分点。假设平均收益完全依赖最大的一次胜利。",
+        "question": "去掉最大的一对后，哪项结果最能支持这个解释？",
+        "options": [
+          "其余四对平均差为 0 或负值",
+          "其余四对均为正值",
+          "只知道原来五次中最好成绩很高"
+        ],
+        "answer": 0,
+        "why": "去掉最大一次，正均值消失，说明该均值对这一次高度敏感。敏感性分析要连同完整结果一起报告。",
+        "feedback": [
+          "正均值依赖这一对。",
+          "剩下四次仍可支撑正均值。",
+          "单次分数不等于配对差。"
+        ]
+      },
+      {
+        "context": "旧结果里，一对种子的增益远大于其他四对。团队要检查这种优势能否在新种子上重复，预算为六次训练。",
+        "question": "怎样安排最切合目标？",
+        "options": [
+          "只把原来增益最大的种子再跑六次",
+          "事先选三个未用过的种子，每个种子各跑一次基线和新版",
+          "先试六次新版，再只给最好的一次补基线"
+        ],
+        "answer": 1,
+        "why": "三个全新配对可以直接检验优势能否迁移到新种子。这仍是有限样本。",
+        "feedback": [
+          "这只检验原来的个例。",
+          "刚好六次，选种子时没有看新结果。",
+          "既超预算又根据结果挑选案例。"
+        ]
+      },
+      {
+        "context": "五个种子上，新版分数平均为 81，基线为 80。现在有人把新版的五个分数打乱后重新配对，每个分数仍只使用一次。",
+        "question": "重新配对后，哪项一定成立？",
+        "options": [
+          "逐对胜负一定不变",
+          "胜场一定更多",
+          "平均差仍为 1，但胜场可能变化"
+        ],
+        "answer": 2,
+        "why": "总差等于两组总分之差。重排不改变总和，却可能改变每一对的胜负。",
+        "feedback": [
+          "每个基线分数面对的对手变了。",
+          "胜场可以增加、减少或不变。",
+          "算术平均数和逐对胜负使用的信息不同。"
+        ]
+      }
+    ],
+    "lesson": "先对齐差值方向，再分别核算平均收益和获胜次数。这是团队的筛选规则，五个种子并不能给出普遍保证。",
+    "discussion": "如果一对训练失败了，怎样提前规定重跑和报告规则，避免只留下好成绩？"
+  },
+  "en": {
+    "topic": "Paired runs",
+    "title": "Five runs, how many wins?",
+    "teaser": "A single lucky run can move the mean.",
+    "setup": "The new method and baseline use the same data order within each seed. Higher scores are better. To advance, the new method must improve the mean and strictly win at least four of five pairs. Ties do not count as wins.",
+    "question": "Which statement fits these runs?",
+    "options": [
+      "Mean improved with at least four wins",
+      "Mean improved with fewer than four wins",
+      "Mean did not improve"
+    ],
+    "states": [
+      {
+        "caption": "This report subtracts baseline from new, in percentage points.",
+        "columns": [
+          "Seed",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "rows": [
+          [
+            "Gap",
+            "1",
+            "2",
+            "1",
+            "0",
+            "1"
+          ]
+        ],
+        "answer": 0,
+        "why": "Using new minus baseline, the mean gain is 5 ÷ 5 = 1 percentage points. New wins 4 times. Both criteria hold."
+      },
+      {
+        "caption": "This report subtracts baseline from new, in percentage points.",
+        "columns": [
+          "Seed",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "rows": [
+          [
+            "Gap",
+            "0",
+            "-1",
+            "0",
+            "-1",
+            "7"
+          ]
+        ],
+        "answer": 1,
+        "why": "Using new minus baseline, the mean gain is 5 ÷ 5 = 1 percentage points. New wins 1 times. The mean is positive but there are fewer than four wins."
+      },
+      {
+        "caption": "This report subtracts new from baseline, in percentage points.",
+        "columns": [
+          "Seed",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "rows": [
+          [
+            "Gap",
+            "-1",
+            "-2",
+            "-1",
+            "0",
+            "-1"
+          ]
+        ],
+        "answer": 0,
+        "why": "Using new minus baseline, the mean gain is 5 ÷ 5 = 1 percentage points. New wins 4 times. Both criteria hold."
+      },
+      {
+        "caption": "This report subtracts baseline from new, in percentage points.",
+        "columns": [
+          "Seed",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "rows": [
+          [
+            "Gap",
+            "1",
+            "0",
+            "1",
+            "0",
+            "-4"
+          ]
+        ],
+        "answer": 2,
+        "why": "Using new minus baseline, the mean gain is -2 ÷ 5 = -0.4 percentage points. New wins 2 times. The average is not positive."
+      },
+      {
+        "caption": "This report subtracts new from baseline, in percentage points.",
+        "columns": [
+          "Seed",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "rows": [
+          [
+            "Gap",
+            "-1",
+            "-1",
+            "-1",
+            "-1",
+            "5"
+          ]
+        ],
+        "answer": 2,
+        "why": "Using new minus baseline, the mean gain is -1 ÷ 5 = -0.2 percentage points. New wins 4 times. The average is not positive."
+      },
+      {
+        "caption": "This report subtracts new from baseline, in percentage points.",
+        "columns": [
+          "Seed",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "rows": [
+          [
+            "Gap",
+            "0",
+            "0",
+            "0",
+            "0",
+            "-5"
+          ]
+        ],
+        "answer": 1,
+        "why": "Using new minus baseline, the mean gain is 5 ÷ 5 = 1 percentage points. New wins 1 times. The mean is positive but there are fewer than four wins."
+      },
+      {
+        "caption": "This report subtracts baseline from new, in percentage points.",
+        "columns": [
+          "Seed",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "rows": [
+          [
+            "Gap",
+            "3",
+            "2",
+            "-1",
+            "-1",
+            "-3"
+          ]
+        ],
+        "answer": 2,
+        "why": "Using new minus baseline, the mean gain is 0 ÷ 5 = 0 percentage points. New wins 2 times. The average is not positive."
+      },
+      {
+        "caption": "This report subtracts baseline from new, in percentage points.",
+        "columns": [
+          "Seed",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "rows": [
+          [
+            "Gap",
+            "1",
+            "1",
+            "1",
+            "0",
+            "2"
+          ]
+        ],
+        "answer": 0,
+        "why": "Using new minus baseline, the mean gain is 5 ÷ 5 = 1 percentage points. New wins 4 times. Both criteria hold."
+      }
+    ],
+    "probes": [
+      {
+        "context": "Another report gives only the best score of each method. You have ten runs to check whether a gain comes from a single lucky run.",
+        "question": "Which allocation best examines paired differences?",
+        "options": [
+          "Run each five times and save only the maxima",
+          "Run the new method nine times and the baseline once",
+          "Choose five seeds in advance, run both methods with each and save all scores"
+        ],
+        "answer": 2,
+        "why": "Each seed has a control. The full pairs show both win frequency and the leverage of an unusually large win.",
+        "feedback": [
+          "Maxima hide the variation again.",
+          "One baseline cannot form five pairs.",
+          "All five paired differences are observable."
+        ]
+      },
+      {
+        "context": "Take a different set of paired gains in percentage points, new minus baseline. Suppose a positive mean depends entirely on the single biggest win.",
+        "question": "After excluding the largest pair, which outcome most directly supports that account?",
+        "options": [
+          "The remaining mean is zero or negative",
+          "All four remaining gains are positive",
+          "Only the original best score is known to be high"
+        ],
+        "answer": 0,
+        "why": "Losing the positive mean without the largest gain shows sensitivity to that pair. Report the sensitivity check alongside all original results.",
+        "feedback": [
+          "That pair is needed for a positive mean.",
+          "The other four still support a positive mean.",
+          "A single score is not a paired gain."
+        ]
+      },
+      {
+        "context": "One original seed pair showed a much larger gain than four others. The team wants to test reproducibility on new seeds with six training runs.",
+        "question": "Which plan most directly tests that goal?",
+        "options": [
+          "Repeat only the previously best seed six times",
+          "Preselect three unused seeds and run both methods once per seed",
+          "Try six new-method runs and add a baseline only for the best one"
+        ],
+        "answer": 1,
+        "why": "Three unseen pairs probe replication on new seeds. They still provide limited evidence.",
+        "feedback": [
+          "This examines only the original case.",
+          "This costs six runs and selects seeds before outcomes.",
+          "This exceeds the budget and selects a case after seeing outcomes."
+        ]
+      },
+      {
+        "context": "Across five seeds, new averages 81 and baseline 80. Someone shuffles the new scores across the five baseline scores. Every score is still used exactly once.",
+        "question": "Which statement must still hold after shuffling?",
+        "options": [
+          "Every pair keeps its winner",
+          "The number of wins must increase",
+          "Mean gain stays at one, but the number of wins may change"
+        ],
+        "answer": 2,
+        "why": "The sum of differences equals the difference of sums. Reordering leaves totals fixed but can alter individual wins.",
+        "feedback": [
+          "The opposing score can change.",
+          "Wins can increase, decrease or stay unchanged.",
+          "A mean and a win count use different information."
+        ]
+      }
+    ],
+    "lesson": "Align the sign first, then check average gain and win count separately. Five seeds and a screening rule cannot guarantee performance elsewhere.",
+    "discussion": "How would you predefine reruns and reporting if one training pair failed?"
+  }
+}

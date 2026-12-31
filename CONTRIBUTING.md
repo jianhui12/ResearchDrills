@@ -16,3 +16,12 @@ A good drill offers two plausible next steps and a reason to prefer one of them.
 - For built-ins, keep experiment IDs, answer indices, evidence routes and budgets aligned across languages. Update the case lists in `scripts/build.py` and `skills/research-drills/scripts/deal.py`, the skill catalog, web artwork and tests when adding an ID.
 - Use `python scripts/build.py` to regenerate `docs/data.js`. Run the [checks](README.md#build-and-contribute) and inspect a phone-sized screen. Commit the generated data with the source. Release assets belong in `dist/` and are ignored.
 - Include the source, exact controls and limitations. Publish only records you may redistribute. Cite external work and describe the task in your own words.
+
+## Second Look rounds
+
+The [round families](skills/research-drills/references/second-look) have stable letter codes. Within each family, eight self-contained records use the same decision rule. The four probes form two experiment-and-prediction pairs. Topic keys and positions are shared between the browser and the Python skill.
+
+- A changed estimate can preserve the recommendation. Include both meaningful changes and equivalent presentations. Compute each answer from visible evidence and test boundary cases.
+- Keep each update independent from the prior update. Check both languages for identical units, signs and complete denominators.
+- Changing an answer index, record order or selection rule would reinterpret saved sessions. Use a new versioned key scheme for breaking changes. Document corrections explicitly.
+- Run `node --test tests/engine.test.cjs tests/second.test.cjs` and `python -m unittest discover -s tests` with Node available. Check a generated student handout for spoilers. A URL to a round shares its key only. Do not attach raw participant codes to an issue.

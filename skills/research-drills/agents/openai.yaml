@@ -1,4 +1,4 @@
 interface:
   display_name: "ResearchDrills"
-  short_description: "Play and create evidence-based research challenges"
-  default_prompt: "Use $research-drills to start a challenge in my language and keep the results hidden until I choose an experiment."
+  short_description: "Practice research decisions and host group challenges"
+  default_prompt: "Use $research-drills for today's Second Look round in my language. Show only the first step and wait for my choice."

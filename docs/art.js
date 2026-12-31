@@ -164,6 +164,7 @@
     </g>`;
   }
   function card(id) {
+    if (id === 'attention') return hero().replace('class="hero-diagram"', 'class="card-diagram"');
     const art = { retrieval: papers, devices: device, traffic };
     return `<svg class="card-diagram" aria-hidden="true" viewBox="0 0 400 142" stroke="#25213d" fill="none">
       <path stroke="currentColor" stroke-dasharray="3 5" opacity=".4" d="M43 118L285 2M67 142L361 1M343 133L70 2M233 142L10 35"/>
@@ -171,5 +172,77 @@
       ${art[id] ? art[id]() : papers()}
     </svg>`;
   }
-  window.art = { card, hero };
+  // Two reports fed by the same stack. The traces are deliberately illustrative.
+  function second() {
+    const violet = '#cabbff',
+      lime = '#d6ff81';
+    const paths = seq(11, (i) => {
+      const y = 248 + i * 4;
+      return `<path d="M-5 ${y + 40} Q55 ${y - 15} 133 ${y} T287 ${y - 13} S455 ${y - 26} 600 ${y - 125}" fill="none" stroke="#a595fe" stroke-width=".9" opacity="${0.19 + i * 0.02}"/>`;
+    });
+    const plate = (x, y, green, rot, letter) => {
+      const edge = green ? '#efffd0' : '#ebe8ff',
+        hi = green ? lime : violet;
+      return `<g transform="translate(${x} ${y}) rotate(${rot})" stroke-linejoin="round" stroke-linecap="round">
+       <rect x="-78" y="-71" width="154" height="133" rx="12" stroke="${hi}" fill="${green ? '#748e40' : '#5746bc'}" stroke-width="1.7"/>
+       <rect x="-74" y="-76" width="154" height="133" rx="12" stroke="${edge}" fill="${green ? 'url(#limePaper)' : 'url(#purplePaper)'}" stroke-width="1.7"/>
+       <g stroke="#2e2457" fill="none" stroke-width="2">
+       <rect x="-59" y="-60" width="27" height="22" rx="6" fill="#2c254d"/>
+       <text x="-45.5" y="-44" stroke="none" text-anchor="middle" font-family="Consolas,monospace" font-size="15" font-weight="bold" fill="${hi}">${letter}</text>
+       <path d="M-21-55h53m-53 10h33" stroke-width="4" opacity=".58"/>
+       <circle cx="60" cy="-50" r="4" stroke="none" fill="#2c254d"/>
+       <g stroke-width="1" opacity=".3" stroke-dasharray="3 4"><path d="M-55-20H63M-55-1H63M-55 18H63M-33-24V37M0-24V37M32-24V37"/></g>
+       <path d="M-56-23V38H65"/>
+       ${
+         green
+           ? `<path d="M-44 17L-15-5 5 9 28-8 54-19" stroke-width="3"/>
+       ${[
+         [-44, 17],
+         [-15, -5],
+         [5, 9],
+         [28, -8],
+         [54, -19],
+       ]
+         .map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="4.5" fill="#fffde5"/>`)
+         .join('')}`
+           : seq(
+               5,
+               (i) =>
+                 `<path d="M${-45 + i * 21} 37v${-[21, 40, 28, 57, 46][i]}h12v${[21, 40, 28, 57, 46][i]}Z" fill="${i === 3 ? '#defc81' : '#7355dd'}"/>`
+             )
+       }
+       </g>
+     </g>`;
+    };
+    return `<svg class="hero-diagram" viewBox="0 0 600 360" fill="none" aria-hidden="true">
+   <defs><radialGradient id="secondGlow"><stop stop-color="#7451e2" stop-opacity=".58"/><stop offset="1" stop-color="#3e3372" stop-opacity="0"/></radialGradient>
+   <linearGradient id="purplePaper" x2=".8" y2="1"><stop stop-color="#fbfaff"/><stop offset=".48" stop-color="#d8ceff"/><stop offset="1" stop-color="#9d83ff"/></linearGradient>
+   <linearGradient id="limePaper" x2=".8" y2="1"><stop stop-color="#fbffcf"/><stop offset=".46" stop-color="#dafd8d"/><stop offset="1" stop-color="#b1ea4d"/></linearGradient></defs>
+   <ellipse cx="315" cy="193" rx="291" ry="203" fill="url(#secondGlow)"/>
+   ${paths}
+   <g stroke="${violet}" stroke-width="1" opacity=".5" stroke-dasharray="3 6">
+    <ellipse cx="300" cy="152" rx="253" ry="90" transform="rotate(14 300 152)"/>
+    <ellipse cx="300" cy="187" rx="245" ry="86" transform="rotate(-20 300 187)"/>
+    <path d="M300 28V336M66 176l234 135 233-136"/>
+   </g>
+   <g stroke="#c4b4ff" stroke-linejoin="round" stroke-width="1.45">
+    ${box(300, 272, 102, 12, '#6657ce', '#504798', '#352876')}
+    ${box(300, 259, 102, 10, '#c4b5ff', '#8972ee', '#6543ca')}
+    ${box(300, 246, 102, 10, 'url(#purplePaper)', '#b9a1ff', '#7952f1')}
+    ${seq(6, (i) => `<circle fill="#dcff88" stroke="none" cx="${319 + i * 7}" cy="${292 - i * 3.36}" r="1.4"/>`)}
+    ${box(300, 242, 75, 4, '#624fc3', '#8273df', '#5749c4')}
+   </g>
+   <g stroke-linejoin="round" stroke-linecap="round">
+     <path d="M300 247V214Q300 198 270 189L184 157M300 214Q300 198 330 189L416 157" stroke="#332578" stroke-width="16"/>
+     <path d="M300 247V214Q300 198 270 189L184 157" stroke="#f0ebff" stroke-width="8"/>
+     <path d="M300 234V214Q300 198 330 189L416 157" stroke="${lime}" stroke-width="8"/>
+     <circle cx="300" cy="240" r="12" fill="#40377e" stroke="#fff" stroke-width="3"/><circle cx="300" cy="240" r="5" fill="${lime}"/>
+     <path d="M260 106q40-37 80 0m-9-22 10 23-23-1" stroke="${lime}" stroke-width="3"/>
+   </g>
+   ${plate(166, 113, false, -11, 'A')}${plate(434, 113, true, 11, 'B')}
+   ${star(50, 90, 8, lime)}${star(543, 189, 10, lime)}${star(290, 43, 7)}${star(158, 255, 10)}${star(444, 278, 7, '#cab9ff')}
+   <g stroke="#ede9ff">${box(96, 206, 12, 11, '#e1d9ff', '#a58aff', '#7452ca')}${box(488, 230, 12, 11, lime, '#b0d957', '#82a438')}</g>
+   </svg>`;
+  }
+  window.art = { card, hero, second };
 })();
