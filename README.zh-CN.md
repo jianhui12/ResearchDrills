@@ -8,7 +8,7 @@
 
 [![ResearchDrills 中文首页，含每日改判与四个实验挑战](assets/preview-zh.png)](https://jianhui12.github.io/ResearchDrills/?lang=zh)
 
-[**试试这道训练日志题**](https://jianhui12.github.io/ResearchDrills/?lang=zh#round/B001) · [**发起实时组会**](https://jianhui12.github.io/ResearchDrills/?lang=zh#meet/B001) · [查看六个主题](https://jianhui12.github.io/ResearchDrills/?lang=zh#looks)
+[**试试这道训练日志题**](https://jianhui12.github.io/ResearchDrills/?lang=zh#round/B001) · [**发起云端组会**](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=zh#meet/B001) · [查看六个主题](https://jianhui12.github.io/ResearchDrills/?lang=zh#looks)
 
 ## 每日改判
 
@@ -29,12 +29,12 @@
 
 ## 组会实时答题
 
-1. 在电脑上[打开投屏页](https://jianhui12.github.io/ResearchDrills/?lang=zh#meet/B001)，点 **开启实时组会**，保持标签页打开。组员扫码，或打开主持人复制的参与链接。同一题号可以开多个独立房间。
+1. 在电脑上[打开云端投屏页](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=zh#meet/B001)，点 **开启实时组会**。手机可以用移动网络或 Wi-Fi，无需登录 ChatGPT。组员扫码，或打开主持人复制的参与链接。同一题号可以开多个独立房间。
 2. 手机跟随主持人逐步答题。**提交后自动计票，无需交码。** 投屏默认只显示加入和已答人数。点「实时分布」可以提前看票数，点「锁定并讨论」后，手机也会显示分布。
 3. 请持不同意见的人各说一条依据。可以直接进入下一步，也可以点「讨论后再投」，用同一份材料再投一次。改判人数只统计两轮都提交的参与者。
 4. 第五步锁定后点「揭晓与复盘」，投屏和手机同时展示参考答案与理由。需要保留统计时，先导出 CSV，再结束并清空房间。
 
-网页版使用 [PeerJS](https://peerjs.com/) 建立 WebRTC 连接，答卷暂存在主持人标签页。若校园网限制连接或教室没有外网，可[下载局域网版](https://github.com/jianhui12/ResearchDrills/releases/latest/download/ResearchDrills-LAN.zip)，按[启动说明](live/README.md)在可信局域网内使用。只有主持人电脑需要 Node.js 20+。也可使用离线投屏和纸质练习单。
+从 GitHub Pages 点「开启实时组会」会进入托管在 ChatGPT Sites 的云端版。主持人刷新原标签页可以恢复房间。希望答卷保存在自己浏览器时，可选[浏览器直连](https://jianhui12.github.io/ResearchDrills/?lang=zh#meet/B001/direct)。若校园网限制访问或教室没有外网，可[下载局域网版](https://github.com/jianhui12/ResearchDrills/releases/latest/download/ResearchDrills-LAN.zip)，按[启动说明](live/README.md)在可信局域网内使用。只有主持人电脑需要 Node.js 20+。也可使用离线投屏和纸质练习单。
 
 [**学员练习单**](https://github.com/jianhui12/ResearchDrills/releases/latest/download/ResearchDrills-worksheets.zip) · [**主持人版，含答案**](https://github.com/jianhui12/ResearchDrills/releases/latest/download/ResearchDrills-host-keys.zip)
 
@@ -91,7 +91,7 @@ python skills/research-drills/scripts/deal.py attention brief --lang zh
 
 复制同题链接不会带上作答。转发答题码、个人复盘或自制题之前请检查内容。静态应用和 Skill 内含答案，适合自练和组会。文字理由留给讨论，练习结果只描述具体题目中的选择。
 
-拿到参与链接的人都能加入，请只在组内分享。每个浏览器为本场保存一个随机标识，无需填写姓名。网页直连时，主持人标签页按标识暂存选择。局域网版将选择留在组会电脑的进程内存。连接服务和通信双方可能看到网络地址。每个浏览器每轮限交一次，换浏览器可能被视为不同的人。加入人数是累计值，不能用于核验身份。房间有效期 2 小时，最多接收 100 个浏览器标识，实际连接能力取决于设备和网络。CSV 只包含汇总数据。
+拿到参与链接的人都能加入，请只在组内分享。每个浏览器为本场保存一个随机标识，无需填写姓名。主持人控制凭据只保留在主持人标签页。云端组会暂存题号、步骤、过期时间、凭据摘要与匿名选择，不上传个人笔记、自制挑战或文字理由。结束组会即删除房间记录。到期后不能再访问，下次访问过期房间或创建新房间时会清理记录。浏览器直连时，主持人标签页按标识暂存选择。局域网版将选择留在组会电脑的进程内存。连接服务和通信双方可能看到网络地址。每个浏览器每轮限交一次，换浏览器可能被视为不同的人。加入人数是累计值，不能用于核验身份。房间有效期 2 小时，最多接收 100 个浏览器标识，实际连接能力取决于设备和网络。CSV 只包含汇总数据。
 
 ## 本地开发
 
@@ -107,4 +107,6 @@ python examples/fingerprints.py
 
 最后一条命令会打印设备分类题的结果。修改[实验挑战](skills/research-drills/references/cases)或[改判题组](skills/research-drills/references/second-look)后重新构建，即可同步 `docs/data.js`。开发环境装好 Playwright 和 Chromium 后运行 `node --test tests/browser.cjs tests/meeting.cjs tests/live.cjs`。也可以用 `CHROME_PATH` 指向已有的 Chrome。运行 `node scripts/handouts.cjs` 可将入门题组讲义输出到 `dist/student` 和 `dist/host`。
 
-[贡献说明](CONTRIBUTING.md) · 项目原创部分采用 [MIT 许可证](LICENSE)。引用论文的权利归原权利人所有。二维码使用 Kazuhiko Arase 的 [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) 在本地生成，MIT 声明见[随附源文件](docs/vendor/qrcode.js)。实时组会按需加载 Michelle Bu 和 Eric Zhang 的 [PeerJS 1.5.5](https://github.com/peers/peerjs)，MIT 声明见[本地副本](docs/vendor/peer.js)。
+云端服务、本地预览和数据结构见[服务说明](cloud/README.md)。
+
+[贡献说明](CONTRIBUTING.md) · 项目原创部分采用 [MIT 许可证](LICENSE)。引用论文的权利归原权利人所有。二维码使用 Kazuhiko Arase 的 [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) 在本地生成，MIT 声明见[随附源文件](docs/vendor/qrcode.js)。仅浏览器直连模式按需加载 Michelle Bu 和 Eric Zhang 的 [PeerJS 1.5.5](https://github.com/peers/peerjs)，MIT 声明见[本地副本](docs/vendor/peer.js)。

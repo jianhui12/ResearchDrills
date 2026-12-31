@@ -28,6 +28,6 @@ The [round families](skills/research-drills/references/second-look) have stable 
 
 ## Live sessions
 
-The static player and [LAN server](live/README.md) use the same decisions and transitions in `docs/room.js`. Only a host can advance a poll. Keep the first and second votes separate and include only matched voters in the change count. New transports should preserve the acknowledgment before showing success and keep aggregate distributions off participant screens until locking.
+The [cloud service](cloud/README.md), direct player and [LAN server](live/README.md) use the same decisions and transitions in `docs/room.js`. Only a host can advance a poll. Keep the first and second votes separate and include only matched voters in the change count. New transports should preserve the acknowledgment before showing success and keep aggregate distributions off participant screens until locking.
 
-Run `node --test tests/live.cjs` with Playwright and Chromium for a loopback-only meeting. Set `CHROME_PATH` for an installed browser. To test actual PeerJS connections, set `RD_LIVE_URL` to a static deployment of your build over HTTPS or localhost. This opt-in test opens a fresh room using public signalling. Avoid using a real group's invitation.
+Run `node --test tests/live.cjs` with Playwright and Chromium for a loopback-only meeting. Set `CHROME_PATH` for an installed browser. Set `RD_CLOUD_PREVIEW=1` for the local Worker preview. Set `RD_LIVE_URL` to a deployment under your control for a live end-to-end test. Add `RD_EXPECT_CLOUD=1` to check for a hosted room or `RD_DIRECT=1` on the GitHub Pages player for WebRTC. Each remote test creates a fresh room. Avoid using a real group's invitation.

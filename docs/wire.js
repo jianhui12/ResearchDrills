@@ -1,15 +1,21 @@
-// Two transports, one room protocol. Neither sends practice history or free text.
+// All transports use the same protocol. No practice history or free text is sent.
 (function () {
   'use strict';
   const R = window.DrillRoom;
   const meta = (name) => document.querySelector(`meta[name="${name}"]`)?.content;
   const lan = meta('rd-server') === 'lan';
+  const cloud = meta('rd-server') === 'cloud';
+  const managed = lan || cloud;
+  const cloudURL = 'https://researchdrills-live.suppleblimp128.chatgpt.site/';
+  const pages =
+    location.origin === 'https://jianhui12.github.io' &&
+    location.pathname.startsWith('/ResearchDrills/');
   const joinBase = () => (lan ? meta('rd-join') : new URL('./', location.href).href);
   const presenter = !lan || meta('rd-presenter') === 'yes';
 
-  // The LAN server wakes a pending request on changes. Cancel only our own
+  // LAN uses long polling. The hosted endpoint uses short HTTPS requests. Cancel only our own
   // obsolete request, never allow an older response to replace a newer one.
-  function local({ host, key, room, secret, receive, status }) {
+  function server({ host, key, room, secret, receive, status }) {
     let closed = false,
       sequence = 0,
       controller,
@@ -22,7 +28,7 @@
       const id = ++sequence;
       controller?.abort();
       const aborter = (controller = new AbortController());
-      const timeout = setTimeout(() => aborter.abort(), next.wait ? 22500 : 6500);
+      const timeout = setTimeout(() => aborter.abort(), next.wait ? 22500 : cloud ? 12000 : 6500);
       try {
         const response = await fetch('/api/live', {
           method: 'POST',
@@ -47,10 +53,22 @@
           wait.joined = data.joined;
           wait.received = R.count(data.bins[R.position(data.stage).slot]);
         } else wait.mine = JSON.stringify(data.mine);
-        next = { op: host ? 'observe' : 'sync', wait };
+        next = { op: host ? 'observe' : 'sync' };
+        if (lan) next.wait = wait;
         receive(data);
         status('online');
-        if (!closed && sequence === id) timer = setTimeout(run, 20);
+        if (!closed && sequence === id) {
+          const delay = lan
+            ? 20
+            : document.hidden
+              ? 8000
+              : data.stage === 20
+                ? 3500
+                : host
+                  ? 850
+                  : 1150;
+          timer = setTimeout(run, delay);
+        }
       } catch {
         if (closed || sequence !== id) return;
         failures++;
@@ -89,7 +107,7 @@
     if (!library)
       library = new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = 'vendor/peer.js?v=0.3.0';
+        script.src = 'vendor/peer.js?v=0.4.0';
         script.onload = () => (window.Peer ? resolve() : reject(Error('peer')));
         script.onerror = () => reject(Error('script'));
         document.head.append(script);
@@ -352,5 +370,14 @@
       },
     };
   }
-  RD.wire = { lan, joinBase, presenter, open: lan ? local : direct };
+  RD.wire = {
+    lan,
+    cloud,
+    managed,
+    pages,
+    cloudURL,
+    joinBase,
+    presenter,
+    open: managed ? server : direct,
+  };
 })();

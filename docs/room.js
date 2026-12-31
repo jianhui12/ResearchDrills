@@ -1,4 +1,4 @@
-// The host owns the session. Both direct WebRTC and the LAN server use these rules.
+// Shared transitions, vote accounting and projections for all three transports.
 (function (scope) {
   'use strict';
   const ttl = 2 * 60 * 60 * 1000;

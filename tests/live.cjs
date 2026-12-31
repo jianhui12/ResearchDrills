@@ -1,6 +1,6 @@
 'use strict';
 // Without RD_LIVE_URL these tests stay entirely on loopback. Set that variable
-// explicitly to exercise real WebRTC signalling against a deployed static site.
+// explicitly to exercise a deployed service. Use RD_DIRECT=1 for WebRTC.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -23,8 +23,14 @@ async function lock(host, people) {
 const remote = process.env.RD_LIVE_URL;
 async function setup(t) {
   const { serve } = await import('../live/serve.mjs');
-  const server = remote ? null : await serve({ port: 0 });
-  const base = new URL(remote || server.hostURL + '/');
+  const server = remote
+    ? null
+    : process.env.RD_CLOUD_PREVIEW
+      ? await (await import('../cloud/preview.mjs')).preview()
+      : await serve({ port: 0 });
+  const base = new URL(remote || (server.hostURL || server.url) + '/');
+  let mode = '';
+  let roomOrigin = base.origin;
   const errors = [];
   const sockets = [];
   const external = [];
@@ -36,7 +42,8 @@ async function setup(t) {
     if (server) {
       assert.deepEqual(sockets, []);
       assert.deepEqual(external, []);
-    } else assert(sockets.some((s) => s === 'wss://0.peerjs.com'));
+    } else if (mode === 'cloud') assert(!sockets.includes('wss://0.peerjs.com'));
+    else assert(sockets.some((s) => s === 'wss://0.peerjs.com'));
   });
   const launch = async () => {
     const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
@@ -73,20 +80,24 @@ async function setup(t) {
   const start = async (key = 'B001') => {
     const address = new URL(base);
     address.searchParams.set('lang', 'zh');
-    address.searchParams.set('v', '0.3.0');
-    address.hash = 'meet/' + key;
+    address.searchParams.set('v', '0.4.0');
+    address.hash = 'meet/' + key + (process.env.RD_DIRECT ? '/direct' : '');
     const host = await open(address.href, 1366);
     await waitFor(host, '[data-do=liveStart]');
     assert.equal(await host.locator('.join-qr').count(), 0);
     await action(host, 'liveStart');
     await waitFor(host, '.live-signal.connected');
+    mode = await host.evaluate(() => (RD.wire.cloud ? 'cloud' : RD.wire.lan ? 'lan' : 'direct'));
+    if (process.env.RD_CLOUD_PREVIEW || process.env.RD_EXPECT_CLOUD) assert.equal(mode, 'cloud');
+    roomOrigin = new URL(host.url()).origin;
+    if (server || mode !== 'cloud') assert.equal(roomOrigin, base.origin);
     await arrivals(host, 0);
     await action(host, 'liveZoom');
     assert.equal(await host.locator('dialog .join-qr').count(), 1);
     await host.locator('dialog [data-do=liveCopy]').click();
     const invite = await host.evaluate(() => window.copiedText);
     await action(host, 'close');
-    assert.equal(new URL(invite).origin, base.origin);
+    assert.equal(new URL(invite).origin, roomOrigin);
     assert.match(new URL(invite).hash, new RegExp('^#join/' + key + '/[0-9a-f]{32}$'));
     return { host, invite };
   };
@@ -175,6 +186,11 @@ test(
     await action(host, 'liveEnd');
     await action(host, 'liveEndNow');
     for (const p of [host, ...people]) await waitFor(p, '.live-ended');
+    if (await host.evaluate(() => RD.wire.cloud)) {
+      const stale = await open(invite);
+      await waitFor(stale, '.live-ended');
+      assert.equal(await stale.locator('#liveForm').count(), 0);
+    }
     assert.equal(
       await host.evaluate(
         () => Object.keys(sessionStorage).filter((k) => k.startsWith('researchdrills:live:')).length

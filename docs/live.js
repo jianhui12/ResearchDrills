@@ -19,7 +19,7 @@
   } = RD;
   const offline = location.protocol === 'file:';
   const storagePrefix = 'researchdrills:live:v1:';
-  const hostKey = (key) => storagePrefix + (W.lan ? 'lan:' : 'host:') + key;
+  const hostKey = (key) => storagePrefix + (W.lan ? 'lan:' : W.cloud ? 'cloud:' : 'host:') + key;
   const visitorPrefix = storagePrefix + 'visitor:';
   let current = null;
 
@@ -35,7 +35,7 @@
     try {
       const raw = sessionStorage.getItem(hostKey(key));
       if (!raw) return null;
-      if (!W.lan) return R.restore(raw, key);
+      if (!W.managed) return R.restore(raw, key);
       const item = JSON.parse(raw);
       if (R.validMember(item.secret) && R.validRoom(item.room) && item.expires > Date.now())
         return item;
@@ -106,7 +106,7 @@
   }
   function start(host, key, room, previous) {
     leave();
-    const state = host && !W.lan ? previous || R.create(key) : null;
+    const state = host && !W.managed ? previous || R.create(key) : null;
     const s = (current = {
       host,
       key,
@@ -136,7 +136,7 @@
       if (was && data.stage < was.stage) return;
       if (!was) {
         s.room = data.room;
-        if (host && W.lan)
+        if (host && W.managed)
           save(key, JSON.stringify({ room: s.room, secret, expires: data.expires }));
         if (host)
           s.expiry = setTimeout(() => ended(s, 'expired'), Math.max(0, data.expires - Date.now()));
@@ -210,19 +210,35 @@
     current.connection?.retry();
   }
   window.addEventListener('online', () => {
-    if (!W.lan && current?.status !== 'online') reconnect();
+    if (current && current.status !== 'online') reconnect();
   });
   document.addEventListener('visibilitychange', () => {
     if (
       !document.hidden &&
       current &&
       !current.ended &&
-      ['retry', 'blocked'].includes(current.status)
+      (['retry', 'blocked'].includes(current.status) ||
+        (W.cloud && current.status === 'online' && !current.pending))
     )
-      reconnect();
+      current.status === 'online' ? current.connection?.retry() : reconnect();
   });
+  const gateway = () => W.pages && RD.route()[2] !== 'direct';
+  const cloudStart = (key) => W.cloudURL + '?lang=' + db.lang + '#meet/' + key + '/start';
+  const useCloud = () => W.cloud || gateway();
+  function alternatives(key) {
+    if (!useCloud()) return '';
+    const direct = W.cloud ? L.link(key, 'meet') + '/direct' : '#meet/' + key + '/direct';
+    return `<a class="text-btn minor" href="${direct}">${t('浏览器直连', 'Use WebRTC')}</a>`;
+  }
   const liveLink = (s) =>
-    W.joinBase() + '?lang=' + db.lang + '&v=0.3.0#join/' + s.key + '/' + s.room;
+    W.joinBase() +
+    '?lang=' +
+    db.lang +
+    (W.cloud ? '' : '&v=0.4.0') +
+    '#join/' +
+    s.key +
+    '/' +
+    s.room;
   const backup = () =>
     W.lan ? '' : btn('liveHelp', t('校园网连不上？', 'Network trouble?'), 'text-btn minor');
   const fallback = (key) =>
@@ -231,7 +247,11 @@
     const online = s.status === 'online';
     const label = {
       connecting: t('连接中', 'Connecting'),
-      online: W.lan ? t('局域网已连接', 'LAN connected') : t('实时连接', 'Live'),
+      online: W.lan
+        ? t('局域网已连接', 'LAN connected')
+        : W.cloud
+          ? t('云端同步', 'Live via cloud')
+          : t('实时连接', 'Live'),
       retry: t('掉线重连中', 'Reconnecting'),
       blocked: t('暂时连不上，正在重试', 'Connection interrupted. Retrying'),
       paused: t('连接已暂停', 'Connection paused'),
@@ -241,7 +261,7 @@
   }
   function alert(s) {
     if (s.status === 'online' || s.status === 'connecting') return '';
-    return `<div class="live-warning"><span>${s.status === 'unsupported' ? t('请用新版浏览器打开，或在组会电脑启动局域网版。', 'Try another browser or use LAN mode on the host computer.') : s.host ? t('保持此页打开。若网络限制直连，可改用局域网版。', 'Keep this tab open. Try LAN mode if direct connections are blocked.') : t('房间可能已关闭。请确认主持人仍在投屏，或用系统浏览器打开邀请链接。', 'The room may have closed. Check with the host or open the invite in your phone’s browser.')}</span>
+    return `<div class="live-warning"><span>${W.cloud ? t('云端连接暂时中断。请保持页面打开，恢复后会自动同步。', 'Cloud connection interrupted. Keep the page open to resume automatically.') : s.status === 'unsupported' ? t('请用新版浏览器打开，或在组会电脑启动局域网版。', 'Try another browser or use LAN mode on the host computer.') : s.host ? t('保持此页打开。若网络限制直连，可改用局域网版。', 'Keep this tab open. Try LAN mode if direct connections are blocked.') : t('房间可能已关闭。请确认主持人仍在投屏，或用系统浏览器打开邀请链接。', 'The room may have closed. Check with the host or open the invite in your phone’s browser.')}</span>
     ${s.status !== 'unsupported' ? btn('liveRetry', t('重试', 'Retry'), 'text-btn') : ''}${s.host ? backup() : ''}</div>`;
   }
   const title = (d, i) =>
@@ -253,25 +273,30 @@
           '请在组会电脑用启动窗口中的主持人链接开房。手机扫描投屏二维码即可加入。',
           'Open the host link on the presenting computer. Scan the projected QR code to participate.'
         )
-      : W.lan
+      : useCloud()
         ? t(
-            '连接同一局域网，手机扫码后自动跟题。答卷暂存在组会电脑内存中。',
-            'Participants use the same local network. The presenting computer keeps responses in memory.'
+            '扫码就能答题，手机和电脑可用不同网络。投票自动汇总，锁定后可讨论再投。',
+            'Scan to vote, even on different networks. Lock the poll to discuss and optionally revote.'
           )
-        : t(
-            '手机扫码加入，提交后自动计票。投屏锁定后，大家可以讨论再投一次。',
-            'Scan to join. Votes arrive automatically. Lock each poll to discuss and optionally vote again.'
-          );
+        : W.lan
+          ? t(
+              '连接同一局域网，手机扫码后自动跟题。答卷暂存在组会电脑内存中。',
+              'Participants use the same local network. The presenting computer keeps responses in memory.'
+            )
+          : t(
+              '手机扫码加入，提交后自动计票。投屏锁定后，大家可以讨论再投一次。',
+              'Scan to join. Votes arrive automatically. Lock each poll to discuss and optionally vote again.'
+            );
     return `<div class="host-board live-board">${title(d, 0)}
       <div class="host-grid">${M.slide(d, 0)}
        <aside class="panel live-start">
        <div class="live-symbol">${ic('screen', 30)}</div>
-       <h2>${W.lan ? t('局域网答题', 'Local network') : t('实时答题', 'Live voting')}</h2>
+       <h2>${W.lan ? t('局域网答题', 'Local network') : useCloud() ? t('云端实时答题', 'Live cloud voting') : t('浏览器直连', 'Direct voting')}</h2>
        <p>${description}</p>
        ${localGuest ? '' : s ? statusBar(s) : btn('liveStart', t('开启实时组会', 'Start live session'), 'btn primary', d.key)}
        ${s ? alert(s) : ''}
-       <small>${W.lan ? t('请使用可信的局域网。房间有效期 2 小时。', 'Use a trusted network. Rooms last two hours.') : t('通过 PeerJS 建立连接。答卷暂存在主持人标签页，请保持打开。房间有效期 2 小时。', 'Connects via PeerJS. Keep this tab open to collect votes. Rooms last two hours.')}</small>
-       <div class="start-links">${fallback(d.key)}${s ? '' : backup()}</div>
+       <small>${useCloud() ? t('无需登录。匿名选择暂存于云端。结束时清空，房间最长开放 2 小时。', 'No sign-in. Anonymous votes are held on the server until the room ends. Rooms expire in two hours.') : W.lan ? t('请使用可信的局域网。房间有效期 2 小时。', 'Use a trusted network. Rooms last two hours.') : t('通过 PeerJS 建立连接。答卷暂存在主持人标签页，请保持打开。房间有效期 2 小时。', 'Connects via PeerJS. Keep this tab open to collect votes. Rooms last two hours.')}</small>
+       <div class="start-links">${alternatives(d.key)}${fallback(d.key)}${s ? '' : backup()}</div>
        </aside>
       </div></div>`;
   }
@@ -413,7 +438,7 @@
       response = `<form id="liveForm" class="panel lab-form look-choice" data-stage="${data.stage}">
         <h2>${h(q.question)}</h2>${L.options(q)}
         <div class="lab-actions"><button type="submit" class="btn primary">${t('提交选择', 'Submit vote')}</button></div>
-        <p class="live-note">${t('主持人会收到你的匿名选择。每轮限交一次。', 'The host receives your anonymous choice. Submit once per poll.')}</p>
+        <p class="live-note">${W.cloud ? t('仅提交本轮匿名选择，房间结束时清空。', 'Only your anonymous vote is submitted. It is cleared when the host ends the room.') : t('主持人会收到你的匿名选择。每轮限交一次。', 'The host receives your anonymous choice. Submit once per poll.')}</p>
         </form>`;
     }
     return `<div class="look-game guest live-guest">
@@ -427,7 +452,7 @@
   function connecting(s) {
     return `<section class="panel receipt live-connect">
       ${statusBar(s)}<h1>${t('正在加入组会', 'Joining meeting')} · ${s.key}</h1>
-      <p>${W.lan ? t('请保持在与组会电脑相同的局域网内。', 'Stay on the same network as the host.') : t('通过 PeerJS 连接主持人。主持人离开页面后，连接会暂停。', 'Connecting to the presenter via PeerJS. The host tab needs to stay open.')}</p>
+      <p>${W.cloud ? t('通过云端同步题目和匿名选择。无需注册或连接同一 Wi-Fi。', 'Syncing the poll and anonymous votes. No account or shared Wi-Fi needed.') : W.lan ? t('请保持在与组会电脑相同的局域网内。', 'Stay on the same network as the host.') : t('通过 PeerJS 连接主持人。主持人离开页面后，连接会暂停。', 'Connecting to the presenter via PeerJS. The host tab needs to stay open.')}</p>
       ${alert(s)}
     </section>`;
   }
@@ -436,11 +461,14 @@
     const [, , id, ...extra] = RD.route();
     const hostPage = page === 'meet';
     if (hostPage && (offline || id === 'offline')) return null;
+    const autoStart = hostPage && W.cloud && id === 'start' && !extra.length;
+    const direct = hostPage && !W.managed && id === 'direct';
+    if (autoStart) history.replaceState(null, '', '#meet/' + key);
     if (!hostPage && id === undefined) return null;
     if (
       extra.length ||
       (!hostPage && !R.validRoom(id)) ||
-      (hostPage && id !== undefined) ||
+      (hostPage && id !== undefined && !autoStart && !direct) ||
       (!hostPage && offline)
     ) {
       return [closedView({ ended: 'invalid', host: false }), t('链接无效', 'Invalid link')];
@@ -449,7 +477,7 @@
     if (!s && !hostPage) s = start(false, key, id);
     if (!s && hostPage && W.presenter) {
       const previous = saved(key);
-      if (previous) s = start(true, key, null, previous);
+      if (previous || autoStart) s = start(true, key, null, previous);
     }
     const d = L.deck(key);
     const body = s?.ended
@@ -509,6 +537,10 @@
     switch (action) {
       case 'liveStart':
         if (W.presenter && R.validKey(key) && (!s || s.ended)) {
+          if (gateway()) {
+            location.assign(cloudStart(key));
+            break;
+          }
           start(true, key);
           redraw(true);
         }
@@ -516,7 +548,7 @@
       case 'liveHelp':
         modal(
           t('换用局域网版', 'Host on your local network'),
-          `<p>${t('当校园网限制 WebRTC，或现场没有外网时，主持人可以在电脑上运行局域网版。', 'If WebRTC is blocked or the internet is unavailable, use the LAN host on your computer.')}</p>
+          `<p>${t('当校园网限制访问，或现场没有外网时，主持人可以在电脑上运行局域网版。', 'If your network is restricted or the internet is unavailable, use the LAN host on your computer.')}</p>
            <p>${t('电脑和手机连接同一可信局域网。解压后在 Windows 双击「Start-ResearchDrills.cmd」，其他系统运行 node live/serve.mjs --lan --open。需要 Node.js 20 或以上版本。', 'Connect all devices to one trusted network. Unzip and run Start-ResearchDrills.cmd on Windows, or node live/serve.mjs --lan --open on other systems. Requires Node.js 20+.')}</p>
            <p>${t('在新窗口开启组会，重新扫码。旧房间的投票不会转入新房间。', 'Start a new meeting there and scan its QR code. Votes stay in their original room.')}</p>
            ${RD.link(repo + '/releases/latest/download/ResearchDrills-LAN.zip', ic('download', 17) + t('下载局域网版', 'Download LAN edition'), 'btn primary')}`
