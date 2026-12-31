@@ -1,0 +1,132 @@
+{
+  "format": "researchdrills/v1",
+  "lang": "en",
+  "id": "devices",
+  "kind": "replay",
+  "minutes": 4,
+  "budget": 2,
+  "unit": "runs",
+  "title": "The perfect classifier",
+  "intro": "192 correct out of 192. Will it work on unfamiliar devices?",
+  "context": "96 simulated devices each produce ten 8-dimensional readings. Each device has a fixed binary label. A nearest-neighbor classifier trains on its first eight readings and tests on the last two. Deployment will involve entirely new devices.",
+  "fact": "Device ID is not an input feature. Accuracy counts readings. All results come from one reproducible synthetic script. Repeated readings share a device.",
+  "columns": [
+    "Train rows",
+    "Test rows",
+    "Accuracy"
+  ],
+  "rows": [
+    [
+      "768",
+      "192",
+      "100%"
+    ]
+  ],
+  "question": "What do you think explains this score?",
+  "beliefs": [
+    "A general signal across devices",
+    "Familiar device signatures",
+    "I need a different test protocol"
+  ],
+  "experiments": [
+    {
+      "id": "five",
+      "title": "Use five neighbors",
+      "desc": "Keep the original split and let the five closest readings vote.",
+      "cost": 1,
+      "choices": [
+        "Below 60%",
+        "60% to under 95%",
+        "At least 95%"
+      ],
+      "answer": 2,
+      "reading": "100% · 192 / 192",
+      "observation": "Each device contributes eight training records. Five neighbors can still come from the same device."
+    },
+    {
+      "id": "group",
+      "title": "Hold out whole devices",
+      "desc": "Train on 72 devices and test on 24 disjoint devices.",
+      "cost": 1,
+      "choices": [
+        "Below 60%",
+        "60% to under 95%",
+        "At least 95%"
+      ],
+      "answer": 0,
+      "reading": "44.6% · 107 / 240",
+      "observation": "Performance drops sharply on this split of unseen devices. There are only 24 test devices, so do not conclude that it reliably underperforms chance."
+    },
+    {
+      "id": "scramble",
+      "title": "Permute device labels",
+      "desc": "Reassign the labels across devices. Keep a single label within each device and retain the initial split.",
+      "cost": 1,
+      "choices": [
+        "Below 60%",
+        "60% to under 95%",
+        "At least 95%"
+      ],
+      "answer": 2,
+      "reading": "100% · 192 / 192",
+      "observation": "A perfect score survives reassignment. Recognizing the same device can be enough when it occurs on both sides of the split."
+    },
+    {
+      "id": "thin",
+      "title": "Keep one row per device",
+      "desc": "Reduce training to 96 readings and use the same test set.",
+      "cost": 1,
+      "choices": [
+        "Below 60%",
+        "60% to under 95%",
+        "At least 95%"
+      ],
+      "answer": 2,
+      "reading": "100% · 192 / 192",
+      "observation": "Even a single reference can identify a familiar device. There are still no independent test devices."
+    }
+  ],
+  "conclusions": [
+    {
+      "text": "The model will stay perfect on any new device.",
+      "anyOf": [],
+      "feedback": "Repeated observations cannot guarantee performance on unseen devices."
+    },
+    {
+      "text": "The perfect score did not hold on this device-level split.",
+      "anyOf": [
+        [
+          "group"
+        ]
+      ],
+      "feedback": "Only 107 of the 240 readings from held-out devices were correct. Align the split with the deployment unit."
+    },
+    {
+      "text": "Even reassigned device labels can score perfectly, consistent with recognizing devices.",
+      "anyOf": [
+        [
+          "scramble"
+        ]
+      ],
+      "feedback": "This counterexample shows that the original split does not require a transferable category signal."
+    },
+    {
+      "text": "At least one change to neighborhood size or training size kept the original test score perfect.",
+      "anyOf": [
+        [
+          "five"
+        ],
+        [
+          "thin"
+        ]
+      ],
+      "feedback": "A valid observation on familiar devices. Performance on unseen devices remains a separate question."
+    }
+  ],
+  "lesson": "The generator assigns labels independently of the features and adds small noise around each device signature. Your splitting unit determines what you are testing. The script and settings are available for local reproduction.",
+  "forkIdea": "If within-device noise grows tenfold, how will the gap between the two splits change?",
+  "source": {
+    "label": "ResearchDrills · reproducible fingerprints.py on synthetic readings",
+    "url": "https://github.com/jianhui12/ResearchDrills/blob/main/examples/fingerprints.py"
+  }
+}

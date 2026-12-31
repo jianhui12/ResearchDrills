@@ -1,0 +1,18 @@
+# Contributing a research decision
+
+A good drill offers two plausible next steps and a reason to prefer one of them. A negative finding, a failed control or a decision that stayed the same can all make useful cases.
+
+**想贡献一道题？** 可以从[制题器](https://jianhui12.github.io/ResearchDrills/?lang=zh#make)开始。请注明结果来自论文、可复跑脚本、获准分享的日志还是教学模拟。没有测过的想法保留为分支。若已有判定遗漏合理解法，请给出题目、已查实验和具体结论。公开提交前请去掉个人信息、密钥和未公开数据。
+
+## Without code
+
+1. Try [Create a drill](https://jianhui12.github.io/ResearchDrills/?lang=en#make). Import the exported JSON in a fresh browser profile and finish one round.
+2. [Open an issue](https://github.com/jianhui12/ResearchDrills/issues/new) with a short scenario, the decision, budget and provenance. Label spoilers clearly. A proposal without observations is welcome as an open question.
+3. For a disputed verdict, give the drill, ordered tests, claim, and why those observations suffice. Avoid uploading private lab notes or identifiable information.
+
+## With code
+
+- Read the [authoring guide](skills/research-drills/references/authoring.md) before editing cases. Keep starting facts distinct from later observations, and label invented outcomes in both the scenario and source.
+- For built-ins, keep experiment IDs, answer indices, evidence routes and budgets aligned across languages. Update the case lists in `scripts/build.py` and `skills/research-drills/scripts/deal.py`, the skill catalog, web artwork and tests when adding an ID.
+- Use `python scripts/build.py` to regenerate `docs/data.js`. Run the [checks](README.md#build-and-contribute) and inspect a phone-sized screen. Commit the generated data with the source. Release assets belong in `dist/` and are ignored.
+- Include the source, exact controls and limitations. Publish only records you may redistribute. Cite external work and describe the task in your own words.

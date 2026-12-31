@@ -1,0 +1,141 @@
+{
+  "format": "researchdrills/v1",
+  "lang": "en",
+  "id": "attention",
+  "kind": "paper",
+  "minutes": 4,
+  "budget": 2,
+  "unit": "runs",
+  "title": "Are more heads always better?",
+  "intro": "Back in 2017, you get two runs to test a key decision in the Transformer.",
+  "context": "You're training an English-to-German translation model. From one head to eight, development BLEU keeps climbing. The model width is 512, so each head gets narrower as you add heads. Your team wants to double the count again.",
+  "fact": "Development set: newstest2013. Higher BLEU is better. The readings are published values. The order and budget are part of this exercise.",
+  "columns": [
+    "Heads",
+    "Width per head",
+    "BLEU"
+  ],
+  "rows": [
+    [
+      "1",
+      "512",
+      "24.9"
+    ],
+    [
+      "4",
+      "128",
+      "25.5"
+    ],
+    [
+      "8",
+      "64",
+      "25.8"
+    ]
+  ],
+  "question": "At fixed model width, what will adding heads do?",
+  "beliefs": [
+    "BLEU will keep rising",
+    "Gains will flatten or reverse",
+    "I need a comparison first"
+  ],
+  "experiments": [
+    {
+      "id": "h16",
+      "title": "Try 16 heads",
+      "desc": "Keep total width fixed. Each head has 32 dimensions.",
+      "cost": 1,
+      "choices": [
+        "Above 25.8",
+        "Exactly 25.8",
+        "Below 25.8"
+      ],
+      "answer": 1,
+      "reading": "25.8 BLEU",
+      "observation": "16 and 8 heads tie at the reported precision. A tie here does not establish equivalence over repeated training runs."
+    },
+    {
+      "id": "h32",
+      "title": "Try 32 heads",
+      "desc": "Hold width fixed and push each head down to 16 dimensions.",
+      "cost": 1,
+      "choices": [
+        "Above 25.8",
+        "Exactly 25.8",
+        "Below 25.8"
+      ],
+      "answer": 2,
+      "reading": "25.4 BLEU",
+      "observation": "32 heads score 0.4 BLEU below 8 here. Head count and per-head width changed together, so the comparison cannot isolate the two effects."
+    },
+    {
+      "id": "layers",
+      "title": "Increase depth to 8 layers",
+      "desc": "Retain 8 heads and increase the layer count from 6 to 8.",
+      "cost": 1,
+      "choices": [
+        "Above 25.8",
+        "Exactly 25.8",
+        "Below 25.8"
+      ],
+      "answer": 2,
+      "reading": "25.5 BLEU",
+      "observation": "The deeper model scores 25.5. Depth and parameter count changed. This run does not test adding heads."
+    },
+    {
+      "id": "ff",
+      "title": "Widen the feed-forward layer",
+      "desc": "Keep 8 heads and increase the inner width from 2,048 to 4,096.",
+      "cost": 1,
+      "choices": [
+        "Above 25.8",
+        "Exactly 25.8",
+        "Below 25.8"
+      ],
+      "answer": 0,
+      "reading": "26.2 BLEU",
+      "observation": "BLEU rises by 0.4 while parameter count increases. This is a candidate improvement that leaves the question of head count open."
+    }
+  ],
+  "conclusions": [
+    {
+      "text": "Every increase in head count raises BLEU.",
+      "anyOf": [],
+      "feedback": "The initial trend cannot guarantee a gain at every higher setting."
+    },
+    {
+      "text": "At least one setting above 8 heads did not beat 25.8 BLEU.",
+      "anyOf": [
+        [
+          "h16"
+        ],
+        [
+          "h32"
+        ]
+      ],
+      "feedback": "Either the 16-head tie or the 32-head drop is enough for this bounded claim."
+    },
+    {
+      "text": "Eight heads is optimal for every translation task.",
+      "anyOf": [],
+      "feedback": "A single development table cannot establish a universal optimum."
+    },
+    {
+      "text": "At fixed head count, changing another model component changes the reported score here.",
+      "anyOf": [
+        [
+          "layers"
+        ],
+        [
+          "ff"
+        ]
+      ],
+      "feedback": "A depth or feed-forward comparison supports this narrower statement. Compare head counts to address the original question."
+    }
+  ],
+  "lesson": "Improving a score and testing a hypothesis reward different choices. The wider feed-forward layer wins on score, while 16 or 32 heads tests the original question. This is a replay of reported values in Table 3. No historical order is implied.",
+  "forkIdea": "Would the 8-vs-16 comparison hold up across matched random seeds?",
+  "source": {
+    "label": "Vaswani et al. · Attention Is All You Need (2017), Table 3, groups A and C",
+    "url": "https://arxiv.org/pdf/1706.03762#page=9"
+  }
+}
