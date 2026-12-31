@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import R from '../docs/room.js';
+import P from '../docs/paper-pack.js';
+import G from '../docs/paper-drill.js';
+import S from '../docs/paper-source.js';
 import { bundle } from '../cloud/build.mjs';
 import { handle } from '../cloud/worker.mjs';
 import { database } from '../cloud/preview.mjs';
@@ -9,8 +12,8 @@ function roomFixture(t) {
   const { DB, local } = database();
   t.after(() => local.close());
   const start = Date.now();
-  const post = async (data, now = start, origin = base) => {
-    const req = new Request(base + '/api/live', {
+  const post = async (data, now = start, origin = base, path = '/api/live') => {
+    const req = new Request(base + path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: origin },
       body: JSON.stringify(data),
@@ -161,4 +164,51 @@ test('cloud scans get one self-contained player with a fresh script nonce and no
   assert(!(await (await get('/index.html')).text()).includes(nonce));
   assert.equal(await (await get('/', 'HEAD')).text(), '');
   assert.equal((await get('/unknown')).status, 404);
+});
+
+test('cloud paper rooms disclose one approved frame, keep the key private and delete the quiz on end', async (t) => {
+  const { post, start, local } = roomFixture(t);
+  const deck = G.draft(G.evidence(S.fromText(G.examples.zh), 'zh'), 'zh');
+  const { access, frames } = await P.pack(deck, true);
+  const owner = { key: 'PAPER', secret: R.random(24) };
+  const input = { ...owner, op: 'create', frames };
+  const create = (payload) => post(payload, start, base, '/api/paper');
+  assert.equal((await create({ ...input, frames: frames.slice(0, 5) })).status, 400);
+  assert.equal((await create({ ...input, fullText: 'not allowed' })).status, 400);
+  assert.equal((await create({ ...input, key: 'B001' })).status, 400);
+  assert.equal((await post(input)).status, 400);
+  const first = await create(input);
+  const host = { ...owner, room: first.room };
+  const phone = anonymous(host);
+  assert.equal(first.frame, frames[0]);
+  assert.equal((await create(input)).room, host.room);
+  const stored = JSON.stringify(local.prepare('SELECT * FROM live_rooms').all());
+  assert(
+    !stored.includes(access) && !stored.includes(deck.title) && !stored.includes(owner.secret)
+  );
+  const joined = await post({ ...phone, op: 'join' });
+  assert.equal(joined.frame, frames[0]);
+  assert.equal((await post({ ...phone, op: 'sync', seen: 0 })).frame, undefined);
+  assert.equal((await post({ ...phone, op: 'sync', seen: 5 })).frame, frames[0]);
+  assert.equal((await post({ ...phone, op: 'observe' })).status, 404);
+  assert.equal((await post({ ...phone, op: 'sync', stage: 20 })).frame, frames[0]);
+  for (let i = 0; i < 5; i++) {
+    const locked = await post({ ...host, op: 'lock', stage: i * 4 });
+    assert.equal(locked.frame, frames[i]);
+    assert(!JSON.stringify(locked).includes(frames[5]));
+    const next = await post({
+      ...host,
+      op: i === 4 ? 'reveal' : 'next',
+      stage: i * 4 + 1,
+      seen: i,
+    });
+    assert.equal(next.frame, frames[i + 1]);
+    const sync = await post({ ...phone, op: 'sync', seen: i });
+    assert.equal(sync.frame, frames[i + 1]);
+  }
+  const review = await post({ ...phone, op: 'sync' });
+  assert.deepEqual((await P.unpack(review.frame, 5, access, true)).steps, P.clean(deck).steps);
+  assert.equal((await post({ ...host, op: 'end', stage: 20 })).ended, true);
+  assert.equal(local.prepare('SELECT count(*) n FROM live_rooms').get().n, 0);
+  assert.equal((await post({ ...phone, op: 'join' })).status, 404);
 });

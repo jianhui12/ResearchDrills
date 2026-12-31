@@ -1,4 +1,5 @@
-// All transports use the same protocol. No practice history or free text is sent.
+// A paper host can include one reviewed packet set at creation.
+// Votes never contain the paper, personal notebook or source evidence.
 (function () {
   'use strict';
   const R = window.DrillRoom;
@@ -15,13 +16,15 @@
 
   // LAN uses long polling. The hosted endpoint uses short HTTPS requests. Cancel only our own
   // obsolete request, never allow an older response to replace a newer one.
-  function server({ host, key, room, secret, receive, status }) {
+  function server({ host, key, room, secret, receive, status, paper }) {
     let closed = false,
       sequence = 0,
       controller,
       timer,
       failures = 0;
     let next = { op: host ? (room ? 'observe' : 'create') : 'join' };
+    if (paper?.frames) next.frames = paper.frames;
+    let seen;
     async function run() {
       if (closed) return;
       clearTimeout(timer);
@@ -30,12 +33,12 @@
       const aborter = (controller = new AbortController());
       const timeout = setTimeout(() => aborter.abort(), next.wait ? 22500 : cloud ? 12000 : 6500);
       try {
-        const response = await fetch('/api/live', {
+        const response = await fetch(next.frames ? '/api/paper' : '/api/live', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           cache: 'no-store',
           credentials: 'omit',
-          body: JSON.stringify({ ...next, key, room, secret }),
+          body: JSON.stringify({ ...next, key, room, secret, seen }),
           signal: aborter.signal,
         });
         const data = await response.json();
@@ -47,6 +50,22 @@
         }
         if (!room && host && R.validRoom(data.room)) room = data.room;
         if (!R.validView(data, room, key, host)) throw Error('response');
+        if (paper) {
+          const index = Math.floor(data.stage / 4);
+          if (seen !== index) {
+            try {
+              const deck = await PaperPack.unpack(data.frame, index, paper.access, cloud);
+              if (closed || sequence !== id) return;
+              paper.deck = deck;
+              paper.frames = null;
+              seen = index;
+            } catch {
+              if (!closed && sequence === id) receive({ error: 'invalid' });
+              return;
+            }
+          }
+          delete data.frame;
+        }
         failures = 0;
         const wait = { stage: data.stage };
         if (host) {
@@ -107,7 +126,7 @@
     if (!library)
       library = new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = 'vendor/peer.js?v=0.4.0';
+        script.src = 'vendor/peer.js?v=0.5.0';
         script.onload = () => (window.Peer ? resolve() : reject(Error('peer')));
         script.onerror = () => reject(Error('script'));
         document.head.append(script);

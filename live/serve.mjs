@@ -44,7 +44,8 @@ function service() {
   }
   function execute(input, localAccess) {
     const { op, room, key, secret } = input;
-    if (!R.validKey(key) || !R.validMember(secret)) return { error: 'invalid' };
+    if (!R.validKey(key) || !R.validMember(secret) || !R.validPackets(input))
+      return { error: 'invalid' };
     const guest = ['join', 'sync', 'vote'].includes(op);
     if (!localAccess && !guest) return { error: 'hostOnly' };
     if (op === 'create') {
@@ -54,7 +55,7 @@ function service() {
       }
       if (rooms.size >= 20) return { error: 'busy' };
       const state = R.create(key);
-      rooms.set(state.room, { state, host: secret });
+      rooms.set(state.room, { state, host: secret, frames: input.frames });
       return R.hostView(state);
     }
     const entry = rooms.get(room);
@@ -75,13 +76,21 @@ function service() {
     return data;
   }
 
+  function view(input, localAccess) {
+    const data = execute(input, localAccess);
+    if (!data.error && data.key === 'PAPER' && !data.ended) {
+      const index = Math.floor(data.stage / 4);
+      if (index !== input.seen) data.frame = rooms.get(data.room).frames[index];
+    }
+    return data;
+  }
   const listeners = new Map();
   const wake = (room, value = true) => {
     for (const finish of [...(listeners.get(room) || [])]) finish(value);
   };
   // Wake the request immediately on a change, with a heartbeat as backup.
   async function handle(input, localAccess, res) {
-    const data = execute(input, localAccess);
+    const data = view(input, localAccess);
     const { op, room, wait } = input;
     if (
       data.error ||
@@ -115,7 +124,7 @@ function service() {
       pending.add(finish);
     });
     if (changed === 'ended') return { ended: true };
-    return changed && !res.destroyed ? execute(input, localAccess) : data;
+    return changed && !res.destroyed ? view(input, localAccess) : data;
   }
   return {
     handle,
@@ -137,6 +146,7 @@ async function serve({ port = 8787, address = local } = {}) {
   )
     throw Error('Select an IPv4 address on this computer.');
   const sessions = service();
+  let cmaps;
   const sweeper = setInterval(sessions.expire, 60000);
   sweeper.unref();
   const servers = [];
@@ -159,14 +169,16 @@ async function serve({ port = 8787, address = local } = {}) {
       )
         return httpError(403, 'origin');
       const pathname = new URL(req.url, origin).pathname;
-      if (pathname === '/api/live') {
+      const isPaperCreation = pathname === '/api/paper';
+      if (isPaperCreation || pathname === '/api/live') {
+        if (isPaperCreation && !isLocal) return httpError(403, 'hostOnly');
         if (req.method !== 'POST') return httpError(405, 'method');
         if (req.headers.origin && req.headers.origin !== origin) return httpError(403, 'origin');
         let size = 0;
         const chunks = [];
         for await (const piece of req) {
           size += piece.length;
-          if (size > MAX_BODY) return httpError(413, 'invalid');
+          if (size > (isPaperCreation ? 96 * MAX_BODY : MAX_BODY)) return httpError(413, 'invalid');
           chunks.push(piece);
         }
         if (req.headers['content-type']?.split(';')[0] !== 'application/json')
@@ -176,6 +188,8 @@ async function serve({ port = 8787, address = local } = {}) {
           input = JSON.parse(Buffer.concat(chunks).toString());
         } catch {}
         if (!input || typeof input !== 'object' || Array.isArray(input))
+          return httpError(400, 'invalid');
+        if (isPaperCreation !== (input.key === 'PAPER' && input.op === 'create'))
           return httpError(400, 'invalid');
         const data = await sessions.handle(input, isLocal, res);
         if (res.destroyed) return;
@@ -198,6 +212,23 @@ async function serve({ port = 8787, address = local } = {}) {
         return;
       }
       if (!['GET', 'HEAD'].includes(req.method)) return httpError(405, 'method');
+      if (isLocal && pathname.startsWith('/vendor/pdfjs/')) {
+        const name = pathname.slice('/vendor/pdfjs/'.length);
+        const cmap = name.match(/^cmaps\/([A-Za-z0-9_-]+\.bcmap)$/);
+        let asset;
+        if (cmap) {
+          cmaps ??= JSON.parse(readFileSync(new URL('vendor/pdfjs/maps.json', web), 'utf8'));
+          if (cmaps[cmap[1]]) asset = Buffer.from(cmaps[cmap[1]], 'base64');
+        } else if (name === 'pdf.mjs' || name === 'pdf.worker.mjs')
+          asset = readFileSync(new URL(pathname.slice(1), web));
+        if (!asset) return httpError(404, 'missing');
+        res.writeHead(200, {
+          'Content-Type': cmap ? 'application/octet-stream' : 'text/javascript; charset=utf-8',
+          'X-Content-Type-Options': 'nosniff',
+        });
+        res.end(asset);
+        return;
+      }
       const page = pathname === '/' || pathname === '/index.html';
       if (!page && !assets.has(pathname)) return httpError(404, 'missing');
       const content = page

@@ -38,7 +38,8 @@
     const saved = JSON.parse(localStorage.getItem(storeKey) || 'null');
     if (saved && Array.isArray(saved.past)) {
       tracks.past = saved.past.filter((r) => legal(r, true));
-      for (const r of Object.values(saved.active || {})) if (legal(r, false)) tracks.active[r.key] = r;
+      for (const r of Object.values(saved.active || {}))
+        if (legal(r, false)) tracks.active[r.key] = r;
     }
   } catch {
     persistent = false;
@@ -49,7 +50,9 @@
       persistent = true;
     } catch {
       persistent = false;
-      notify(t('浏览器无法保存，请在离开前导出。', 'Local storage unavailable. Export before leaving.'));
+      notify(
+        t('浏览器无法保存，请在离开前导出。', 'Local storage unavailable. Export before leaving.')
+      );
     }
   }
   const active = (key) => tracks.active[key];
@@ -69,14 +72,18 @@
       ['Baseline', 'Update 1', 'Update 2', 'Experiment', 'Prediction']
     );
   const level = () =>
-    t(['未标注', '没把握', '有些把握', '很有把握'], ['Unmarked', 'Unsure', 'Fairly sure', 'Very sure']);
+    t(
+      ['未标注', '没把握', '有些把握', '很有把握'],
+      ['Unmarked', 'Unsure', 'Fairly sure', 'Very sure']
+    );
   const link = (key, role = 'round') => site + '?lang=' + db.lang + '#' + role + '/' + key;
   const presenter = (
     key,
     css = 'btn',
-    label = location.protocol === 'file:' ? t('组会投屏', 'Host a session') : t('实时组会', 'Host live')
-  ) =>
-    `<a class="${css}" href="#meet/${key}">${ic('screen', 18)}${label}</a>`;
+    label = location.protocol === 'file:'
+      ? t('组会投屏', 'Host a session')
+      : t('实时组会', 'Host live')
+  ) => `<a class="${css}" href="#meet/${key}">${ic('screen', 18)}${label}</a>`;
   const share = (key) =>
     btn('lookLink', ic('copy', 15) + t('复制同题链接', 'Share this round'), 'text-btn', key);
   const letters = 'ABC';
@@ -103,7 +110,7 @@
   <div class="hero-info"><div class="eyebrow"><span>${ic('calendar', 16)}${t('每日改判', 'DAILY CHALLENGE')}</span><i></i>${h(d.topic)} · ${key}</div>
   <h1>${h(d.title)}</h1><p>${h(d.teaser)}</p>
   <div class="hero-meta">${ic('time', 17)}${t('约 3 分钟', '3 min')}${ic('layers', 17)}${t('3 次判断', '3 decisions')}${ic('flask', 17)}${t('1 个实验推演', '1 experiment')}</div>
-  <div class="actions">${prev && !has ? `<a href="#review/${prev.id}" class="btn lime">${ic('check', 18)}${t('查看今日复盘', 'Today’s review')}</a>` : jump(key, has ? t('继续今日练习', 'Continue') : t('开始今日练习', 'Start today’s drill'), 'btn lime')}${presenter(key, 'text-btn bright')}</div>
+  <div class="actions">${prev && !has ? `<a href="#review/${prev.id}" class="btn lime">${ic('check', 18)}${t('查看今日复盘', 'Today’s review')}</a>` : jump(key, has ? t('继续今日练习', 'Continue') : t('开始今日练习', 'Start today’s drill'), 'btn lime')}${presenter(key, 'text-btn bright')}${RD.paper.link('text-btn bright')}</div>
   </div></section>`;
   }
   function practiceStats() {
@@ -144,7 +151,7 @@
     return `<div class="page-title look-head"><div><h1>${t('改判练习', 'Second Look')}</h1><p>${t('两条新消息，各自替换最初的材料。你会在什么时候改变判断？', 'Two updates, each replacing the original evidence. When would you change your mind?')}</p></div>
  ${btn('findKey', ic('target') + t('输入题号', 'Enter round code'))}</div>
  <div class="look-promo"><span>${ic('calendar', 19)} ${t('今日', 'Today')} · ${key}</span><h2>${h(deck(key).title)}</h2>
- <div class="actions">${jump(key, active(key) ? t('继续', 'Resume') : t('去练习', 'Play'), 'btn lime')}${presenter(key, 'text-btn bright')}</div></div>
+ <div class="actions">${jump(key, active(key) ? t('继续', 'Resume') : t('去练习', 'Play'), 'btn lime')}${presenter(key, 'text-btn bright')}${RD.paper.link('text-btn bright')}</div></div>
  <div class="loc-grid">${S.codes
    .map((code, i) => {
      const id = startOf(code),
@@ -165,8 +172,11 @@
     return `<p class="change-caption">${h(q.caption)}</p><div class="table-scroll"><table class="look-table"><thead><tr>${q.columns.map((k) => `<th scope="col">${h(k)}</th>`).join('')}</tr></thead>
  <tbody>${q.rows.map((row) => `<tr>${row.map((v) => `<td>${h(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
-  function progress(i) {
-    return `<ol class="look-steps">${names()
+  function progress(i, d) {
+    return `<ol class="look-steps">${(d?.key === PaperPack.key
+      ? PaperPack.labels(db.lang)
+      : names()
+    )
       .map(
         (n, j) =>
           `<li class="${j < i ? 'passed' : i === j ? 'current' : ''}" ${j === i ? 'aria-current="step"' : ''}><b>${j < i ? ic('check', 13) : j + 1}</b><span>${n}</span></li>`
@@ -175,6 +185,10 @@
   }
   function briefing(d, i) {
     const q = d.steps[i];
+    if (d.key === PaperPack.key)
+      return `<section class="panel look-material paper-material">
+    <div class="split"><div class="overline">${ic('book', 17)} ${PaperPack.labels(db.lang)[i]}</div><small>${i + 1} / 5</small></div>
+    <p>${h(q.context)}</p></section>`;
     return `<section class="panel look-material">
   <div class="split"><div class="overline">${ic(i < 3 ? 'layers' : 'flask', 17)} ${names()[i]}</div><small>${t('模拟材料', 'Simulation')} · ${i + 1} / 5</small></div>
   <p>${h(q.context)}</p>${facts(q)}
@@ -222,7 +236,9 @@
       : `<div class="sure-group" role="group" aria-label="${t('把握程度', 'Confidence')}"><span>${t('把握', 'Confidence')} <small>· ${t('选填', 'optional')}</small></span>
   <div>${level()
     .slice(1)
-    .map((v, n) => `<label><input type="radio" name="sure" value="${n + 1}"><span>${v}</span></label>`)
+    .map(
+      (v, n) => `<label><input type="radio" name="sure" value="${n + 1}"><span>${v}</span></label>`
+    )
     .join('')}</div></div>
   <details class="notes"><summary>${ic('pencil', 15)} ${t('记录理由', 'Add a note')} <small>· ${t('选填', 'Optional')}</small></summary>
   <textarea class="control" aria-label="${t('记录理由', 'Your reasoning')}" name="note" maxlength="900" rows="3" placeholder="${noteHint}"></textarea></details>`
@@ -438,7 +454,8 @@
         break;
       case 'removeLookNow':
         tracks.past = tracks.past.filter((r) => r.id !== key);
-        for (const [k, r] of Object.entries(tracks.active)) if (r.id === key) delete tracks.active[k];
+        for (const [k, r] of Object.entries(tracks.active))
+          if (r.id === key) delete tracks.active[k];
         write();
         close();
         RD.draw();
@@ -504,7 +521,8 @@
     if (page === 'review' && byID(id)) return [review(id), t('改判复盘', 'Review')];
     if (S.valid(id)) {
       if (page === 'round' || page === 'join') return [run(id, page === 'join'), deck(id).title];
-      if (page === 'meet') return [RD.meeting.host(id), t('组会投屏', 'Group session') + ' · ' + id];
+      if (page === 'meet')
+        return [RD.meeting.host(id), t('组会投屏', 'Group session') + ' · ' + id];
     }
     return null;
   }

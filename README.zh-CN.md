@@ -8,7 +8,7 @@
 
 [![ResearchDrills 中文首页，含每日改判与四个实验挑战](assets/preview-zh.png)](https://jianhui12.github.io/ResearchDrills/?lang=zh)
 
-[**试试这道训练日志题**](https://jianhui12.github.io/ResearchDrills/?lang=zh#round/B001) · [**发起云端组会**](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=zh#meet/B001) · [查看六个主题](https://jianhui12.github.io/ResearchDrills/?lang=zh#looks)
+[**试试这道训练日志题**](https://jianhui12.github.io/ResearchDrills/?lang=zh#round/B001) · [**用自己的论文出题**](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=zh#paper) · [**发起云端组会**](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=zh#meet/B001) · [查看六个主题](https://jianhui12.github.io/ResearchDrills/?lang=zh#looks)
 
 ## 每日改判
 
@@ -26,6 +26,16 @@
 | [这句话能写进摘要吗？](https://jianhui12.github.io/ResearchDrills/?lang=zh#round/W001) | 根据研究设计选择合适的表述 |
 
 六个主题均为原创模拟材料。每个主题有 8 份记录，按顺序选 3 份，形成 336 种排列，搭配两套交替出现的实验推演。不同题号会复用部分材料。每日练习按设备日期轮换，分享同一题号则能跨设备、跨语言复现材料与选项顺序。练习统计按题号只计第一次完成的记录。
+
+## 用自己的论文出题
+
+1. 在主持人电脑[打开论文组会](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=zh#paper)，选择 PDF、DOCX、TXT 或 Markdown，也可直接粘贴摘要、方法和结果。没有论文时，点「用示例体验」。
+2. 浏览器在本机提取证据，按规则生成五道三选一的草稿，依次讨论**研究问题、研究设计、主要发现、证据边界、下一步**。请对照每题的原句和 PDF 页码或段落号，检查数值、语义和参考答案。可以「换一道」、直接编辑或点字母更改答案。
+3. 点「预览投屏」检查题面。需要留存时先「导出题组」，JSON 含参考答案。点「开启扫码组会」并确认分享范围。组员只扫一次码，按主持人进度答题。揭晓时才发放答案和解析。
+
+本地出题无需 API Key。可选「AI 改写」单题，也可在导入页复制整套制题指令，在 GPT 或 Claude 中自行提供允许分享的材料，再把生成的 JSON 导入审核。网页不会自行把文稿发给第三方模型。支持本机模型的浏览器若已安装相应语言模型，可在单题改写时使用它。
+
+原文件只在本机读取。题面、选项、解析可能含原话，请核对后再分享。PDF 和 DOCX 最大 25 MB，文本文件最大 3 MB。PDF 最多读取前 120 页，正文最多约 44 万字符。扫描件需要先做文字识别。多栏、公式和表格可能提取不准，建议改贴关键段落。草稿仅在当前页面的内存中，刷新前请先导出。也可以用[局域网版](live/README.md)在可信网络开会。
 
 ## 组会实时答题
 
@@ -91,7 +101,7 @@ python skills/research-drills/scripts/deal.py attention brief --lang zh
 
 复制同题链接不会带上作答。转发答题码、个人复盘或自制题之前请检查内容。静态应用和 Skill 内含答案，适合自练和组会。文字理由留给讨论，练习结果只描述具体题目中的选择。
 
-拿到参与链接的人都能加入，请只在组内分享。每个浏览器为本场保存一个随机标识，无需填写姓名。主持人控制凭据只保留在主持人标签页。云端组会暂存题号、步骤、过期时间、凭据摘要与匿名选择，不上传个人笔记、自制挑战或文字理由。结束组会即删除房间记录。到期后不能再访问，下次访问过期房间或创建新房间时会清理记录。浏览器直连时，主持人标签页按标识暂存选择。局域网版将选择留在组会电脑的进程内存。连接服务和通信双方可能看到网络地址。每个浏览器每轮限交一次，换浏览器可能被视为不同的人。加入人数是累计值，不能用于核验身份。房间有效期 2 小时，最多接收 100 个浏览器标识，实际连接能力取决于设备和网络。CSV 只包含汇总数据。
+拿到参与链接的人都能加入，请只在组内分享。每个浏览器为本场保存一个随机标识，无需填写姓名。主持人控制凭据只保留在主持人标签页。云端组会暂存题号、步骤、过期时间、凭据摘要与匿名选择，不上传个人笔记、自制挑战或文字理由。论文房间还会暂存经浏览器加密的题组，读取密钥随邀请链接分享。拿到完整邀请链接的人可以查看已开放的内容。结束组会即删除房间记录。到期后不能再访问，下次访问过期房间或创建新房间时会清理记录。浏览器直连时，主持人标签页按标识暂存选择。局域网版将选择留在组会电脑的进程内存。连接服务和通信双方可能看到网络地址。每个浏览器每轮限交一次，换浏览器可能被视为不同的人。加入人数是累计值，不能用于核验身份。房间有效期 2 小时，最多接收 100 个浏览器标识，实际连接能力取决于设备和网络。CSV 只包含汇总数据。
 
 ## 本地开发
 
@@ -109,4 +119,4 @@ python examples/fingerprints.py
 
 云端服务、本地预览和数据结构见[服务说明](cloud/README.md)。
 
-[贡献说明](CONTRIBUTING.md) · 项目原创部分采用 [MIT 许可证](LICENSE)。引用论文的权利归原权利人所有。二维码使用 Kazuhiko Arase 的 [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) 在本地生成，MIT 声明见[随附源文件](docs/vendor/qrcode.js)。仅浏览器直连模式按需加载 Michelle Bu 和 Eric Zhang 的 [PeerJS 1.5.5](https://github.com/peers/peerjs)，MIT 声明见[本地副本](docs/vendor/peer.js)。
+[贡献说明](CONTRIBUTING.md) · 项目原创部分采用 [MIT 许可证](LICENSE)。引用论文的权利归原权利人所有。二维码使用 Kazuhiko Arase 的 [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) 在本地生成，MIT 声明见[随附源文件](docs/vendor/qrcode.js)。论文阅读器按需加载本地 [PDF.js](docs/vendor/pdfjs/README.md)。仅浏览器直连模式按需加载 Michelle Bu 和 Eric Zhang 的 [PeerJS 1.5.5](https://github.com/peers/peerjs)，MIT 声明见[本地副本](docs/vendor/peer.js)。

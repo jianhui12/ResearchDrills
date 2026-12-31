@@ -58,7 +58,7 @@ async function preview(port = 0) {
       let size = 0;
       for await (const part of req) {
         size += part.length;
-        if (size > 2048) {
+        if (size > 96 * 1024) {
           res.writeHead(413);
           res.end();
           return;

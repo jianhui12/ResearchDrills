@@ -31,3 +31,9 @@ The [round families](skills/research-drills/references/second-look) have stable 
 The [cloud service](cloud/README.md), direct player and [LAN server](live/README.md) use the same decisions and transitions in `docs/room.js`. Only a host can advance a poll. Keep the first and second votes separate and include only matched voters in the change count. New transports should preserve the acknowledgment before showing success and keep aggregate distributions off participant screens until locking.
 
 Run `node --test tests/live.cjs` with Playwright and Chromium for a loopback-only meeting. Set `CHROME_PATH` for an installed browser. Set `RD_CLOUD_PREVIEW=1` for the local Worker preview. Set `RD_LIVE_URL` to a deployment under your control for a live end-to-end test. Add `RD_EXPECT_CLOUD=1` to check for a hosted room or `RD_DIRECT=1` on the GitHub Pages player for WebRTC. Each remote test creates a fresh room. Avoid using a real group's invitation.
+
+## Paper sessions
+
+Run `node --test tests/paper.test.cjs tests/cloud.test.mjs` with Node.js 22.13+. With Playwright and Chromium, run `node --test tests/paper-input.cjs tests/paper-session.cjs`. These default to loopback and synthetic material. Set `RD_PAPER_INPUT_URL` to test the reader on your own Worker, or `RD_PAPER_URL` to test a deployment's room flow with a synthetic example.
+
+Keep the source file in the presenting browser. Never include the original file, draft notes or the reading key in a voting request. The editor and transport share [a field allowlist](docs/paper-pack.js). A packet for an open question must contain no answers or future questions. Tests cover these assertions, expiry, presentation, the optional AI handoff and delayed debrief.

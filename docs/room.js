@@ -8,10 +8,34 @@
   const validRoom = (value) => hex(value, 32);
   const validMember = (value) => hex(value, 48);
   const validKey = (key) =>
-    typeof key === 'string' &&
-    /^[MRBDSW]\d{3}$/.test(key) &&
-    +key.slice(1) > 0 &&
-    +key.slice(1) <= 336;
+    key === 'PAPER' ||
+    (typeof key === 'string' &&
+      /^[MRBDSW]\d{3}$/.test(key) &&
+      +key.slice(1) > 0 &&
+      +key.slice(1) <= 336);
+  // A paper is created once. Only a packet for the server's current step
+  // may be returned, even if a client claims to have seen another step.
+  const validPackets = (input) => {
+    if (
+      'seen' in input &&
+      (input.key !== 'PAPER' || !Number.isInteger(input.seen) || input.seen < 0 || input.seen > 5)
+    )
+      return false;
+    if (input.key !== 'PAPER' || input.op !== 'create') return !('frames' in input);
+    const { frames } = input;
+    return (
+      !('seen' in input) &&
+      Array.isArray(frames) &&
+      frames.length === 6 &&
+      frames.every(
+        (f, i) =>
+          typeof f === 'string' &&
+          f.length >= 72 &&
+          f.length <= (i === 5 ? 46080 : 8192) &&
+          /^[A-Za-z0-9_-]+$/.test(f)
+      )
+    );
+  };
   const random = (bytes = 16) =>
     Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (n) =>
       n.toString(16).padStart(2, '0')
@@ -185,6 +209,7 @@
     validRoom,
     validMember,
     validKey,
+    validPackets,
     validView,
     random,
     position,

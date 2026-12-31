@@ -57,7 +57,7 @@
     return `<header class="site-head"><div class="wrap bar meet-bar">
  <a class="brand" href="#home">${logo}ResearchDrills</a>
  <span class="meeting-pill">${meet ? t('组会投屏', 'Presenter') : t('组会答题', 'Group response')}</span>
- <div class="tools">${meet ? btn('sheet', ic('download', 16) + t('讲义', 'Handouts'), 'text-btn') + (document.fullscreenEnabled ? btn('fullscreen', ic('expand', 18), 'icon-btn', '', `aria-label="${t('切换全屏', 'Toggle fullscreen')}"`) : '') : ''}
+ <div class="tools">${meet ? (RD.route()[1] === PaperPack.key ? '' : btn('sheet', ic('download', 16) + t('讲义', 'Handouts'), 'text-btn')) + (document.fullscreenEnabled ? btn('fullscreen', ic('expand', 18), 'icon-btn', '', `aria-label="${t('切换全屏', 'Toggle fullscreen')}"`) : '') : ''}
  ${btn('language', ic('globe', 17) + t('EN', '中文'), 'lang', '', `aria-label="${t('Switch to English', '切换至中文')}"`)}
  ${meet ? `<a class="text-btn minor" href="#looks" ${RD.live?.activeHost() ? 'data-do="liveEnd"' : ''}>${ic('x', 18)}${t('退出', 'Exit')}</a>` : ''}</div></div></header>`;
   }
@@ -86,8 +86,8 @@
   function slide(d, i, counts = null) {
     const q = d.steps[i];
     return `<section class="panel projection">
- <div class="split"><div class="overline">${ic('layers', 17)} ${L.names()[i]} · ${i + 1} / 5</div>
- <span class="subtle">${i === 1 || i === 2 ? t('独立替换初始材料', 'Independent replacement for the baseline') : t('教学模拟', 'Simulation')}</span></div>
+ <div class="split"><div class="overline">${ic('layers', 17)} ${(d.key === PaperPack.key ? PaperPack.labels(db.lang) : L.names())[i]} · ${i + 1} / 5</div>
+ <span class="subtle">${d.key === PaperPack.key ? t('论文组会', 'Paper discussion') : i === 1 || i === 2 ? t('独立替换初始材料', 'Independent replacement for the baseline') : t('教学模拟', 'Simulation')}</span></div>
  <p>${h(q.context)}</p>${L.facts(q)}
  <h2>${h(q.question)}</h2>
  ${counts ? distribution(q, counts, false) : `<div class="project-choices">${q.options.map((v, n) => `<div><b>${'ABC'[n]}</b><span>${h(v)}</span></div>`).join('')}</div>`}

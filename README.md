@@ -8,7 +8,7 @@ A new model beats the baseline by three points. A colleague notices that it trai
 
 [![Daily Second Look and four experiment challenges](assets/preview-en.png)](https://jianhui12.github.io/ResearchDrills/?lang=en)
 
-[**Try the training-log puzzle**](https://jianhui12.github.io/ResearchDrills/?lang=en#round/B001) · [**Host a cloud meeting**](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=en#meet/B001) · [Browse the library](https://jianhui12.github.io/ResearchDrills/?lang=en#looks)
+[**Try the training-log puzzle**](https://jianhui12.github.io/ResearchDrills/?lang=en#round/B001) · [**Quiz from a paper**](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=en#paper) · [**Host a cloud meeting**](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=en#meet/B001) · [Browse the library](https://jianhui12.github.io/ResearchDrills/?lang=en#looks)
 
 ## Second Look
 
@@ -26,6 +26,16 @@ A review separates decisions, experimental design and predictions. Marking a cho
 | [Can we put that in the abstract?](https://jianhui12.github.io/ResearchDrills/?lang=en#round/W001) | Matching a claim to the study design |
 
 These six topics are original teaching simulations. Each has eight records and two pairs of experiment and prediction questions. A fixed key specifies an ordered selection of three records, a question pair and option order. That gives 336 sequences per topic, with recurring material. The daily key follows your local date. A copied round link keeps the same key across devices and languages.
+
+## Run a journal club with your own paper
+
+1. [Open the paper reader](https://researchdrills-live.suppleblimp128.chatgpt.site/?lang=en#paper) on the presenting computer. Choose a text-based PDF, DOCX, Markdown or TXT file, paste key sections, or try the example.
+2. The browser selects passages and drafts five three-option questions about **the research question, design, finding, scope and next test**. Review the source sentence, page or paragraph, options and explanation. Replace a draft, edit the text or click a letter to set the key.
+3. Preview the slides. Export a reusable JSON quiz before refreshing if needed. It includes the answers. Confirm **Start QR session** to share. Participants scan once, follow each poll and receive the key only at debrief.
+
+Default generation uses local rules and needs no API key. To use GPT or Claude, copy the instructions for a whole quiz, supply material you can share in your chat and import the JSON. A single question can be rewritten separately with its source passage. Compatible browsers with an installed on-device model may also offer a local rewrite. The website does not send a document to a third-party AI service.
+
+The file stays on the presenting device. Check the draft for personal or unpublished passages before sharing. PDF and DOCX files can be up to 25 MB, plain text up to 3 MB. The reader processes the first 120 PDF pages and up to about 440,000 characters. Run OCR on scanned documents first. Tables, formulas and columns may need correction. Paste selected passages if extraction is poor. The editor holds the draft in memory. Save it before refreshing. The [LAN edition](live/README.md) also supports paper rooms.
 
 ## Run a live lab meeting
 
@@ -89,7 +99,7 @@ python skills/research-drills/scripts/deal.py attention brief --lang en
 
 Runs, notes, branches and custom drills stay in this browser. Clearing site storage or changing device or file location may lose progress. Export important recaps as Markdown and custom drills as JSON. Shared challenge links omit responses. Review text before pasting a personal recap or private material into an external service. The static app and skill contain answer keys. Use them for practice and discussion. There is no validation of research ability or automatic scoring of free text.
 
-A live invitation gives anyone with the link access to that room. Share it only with the group. Only the projector tab holds the host credential. Each browser stores a random room-specific identifier. Cloud meetings store the drill key, stage, time limit, credential hashes and anonymous choices. Ending the room deletes its active database record. Expired rooms are inaccessible immediately and are removed when accessed or when a new room is created. No personal notebook entries, custom drills or typed notes are submitted to the voting API. Direct WebRTC stores choices on the host tab. LAN mode uses server memory. None of the modes ask for names. Connection services and peers may see network addresses. A shared browser counts as one participant. A new browser can vote separately. The joined counter is cumulative. Rooms expire after two hours and accept up to 100 browser IDs, subject to device and network capacity. Live voting is for discussion, without identity checks. The CSV contains counts only.
+A live invitation gives anyone with the link access to that room. Share it only with the group. Only the projector tab holds the host credential. Each browser stores a random room-specific identifier. Cloud meetings store the drill key, stage, time limit, credential hashes and anonymous choices. For paper rooms, the service also stores encrypted question packets. Anyone with the full invite link can read the content released to that room. Ending the room deletes its active database record. Expired rooms are inaccessible immediately and are removed when accessed or when a new room is created. No personal notebook entries, custom drills or typed notes are submitted to the voting API. Direct WebRTC stores choices on the host tab. LAN mode uses server memory. None of the modes ask for names. Connection services and peers may see network addresses. A shared browser counts as one participant. A new browser can vote separately. The joined counter is cumulative. Rooms expire after two hours and accept up to 100 browser IDs, subject to device and network capacity. Live voting is for discussion, without identity checks. The CSV contains counts only.
 
 ## Build and contribute
 
@@ -107,4 +117,4 @@ The last command reveals device outcomes. Edit the [experiment](skills/research-
 
 For the cloud Worker, room schema and local preview see [the service guide](cloud/README.md).
 
-[Contribute](CONTRIBUTING.md) · [MIT license](LICENSE). Cited papers remain with their rights holders. Local QR rendering uses [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase, with the MIT notice in [the bundled file](docs/vendor/qrcode.js). Only direct sessions load [PeerJS 1.5.5](https://github.com/peers/peerjs) by Michelle Bu and Eric Zhang. The [local copy](docs/vendor/peer.js) includes its MIT notice.
+[Contribute](CONTRIBUTING.md) · [MIT license](LICENSE). Cited papers remain with their rights holders. Local QR rendering uses [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase, with the MIT notice in [the bundled file](docs/vendor/qrcode.js). The paper reader loads a local copy of [PDF.js](docs/vendor/pdfjs/README.md) on demand. Only direct sessions load [PeerJS 1.5.5](https://github.com/peers/peerjs) by Michelle Bu and Eric Zhang. The [local copy](docs/vendor/peer.js) includes its MIT notice.

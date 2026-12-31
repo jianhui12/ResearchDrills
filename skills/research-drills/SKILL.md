@@ -1,6 +1,6 @@
 ---
 name: research-drills
-description: "Play, host, review or create ResearchDrills research decision exercises. Use for daily Second Look exercises, ResearchDrills round codes, 科研健身房、科研挑战、每日改判、实验预算推演、把实验日志制成可玩的挑战 or a request for a blind paper replay. Ordinary paper summaries, research advice, writing and live experiments do not activate this skill."
+description: "Play, host, review or create ResearchDrills research decision exercises. Use for daily Second Look exercises, ResearchDrills round codes, 科研健身房、科研挑战、每日改判、实验预算推演、把实验日志制成可玩的挑战, an evidence-based journal-club quiz, 论文组会出题 or a blind paper replay. Ordinary paper summaries, research advice, writing and live experiments do not activate this skill."
 license: MIT
 ---
 
@@ -13,6 +13,7 @@ Use the learner's language. Let them make the decision. A replay reveals recorde
 - **Second Look / 改判练习** handles “今日挑战”, a four-character round code, or a request to practice revising decisions. Read [the short round protocol](references/second-look.md). Offer the first screen and wait. This mode has five choices with delayed feedback.
 
 - **Play / 科研陪练** is the default. If no case is specified, start the two-test attention case immediately. For "有哪些题" or "list", offer the four budgeted cases and six Second Look topics without outcomes.
+- **Paper meeting / 论文组会** handles requests to turn a supplied paper or abstract into a live quiz. Read [paper meetings](references/paper-meeting.md). If the user wants to choose a file themselves, link to the paper editor. If they have supplied the material for generation, prepare an importable five-question quiz for the presenter. Do not substitute a built-in round or invent experimental results.
 - **Host / 组会** gives the facilitator only a public prompt, then waits for the group's choices. Keep the answer key out of student-facing messages until the facilitator requests a debrief. For real-time voting, a projector or QR code, give the facilitator the [live meeting instructions](references/second-look.md#group-sessions). The web player collects each choice automatically.
 - **Create / 制题** turns supplied, shareable observations into an importable JSON drill. Read [authoring](references/authoring.md). For a proposed test with no observed result, write a pending branch instead.
 - **Review / 复盘** uses an existing run, export or learner answer. Separate evidence present at decision time from evidence revealed later.

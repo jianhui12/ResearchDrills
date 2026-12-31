@@ -96,6 +96,9 @@ def main():
             if path.is_file() and path.suffix in {".html", ".css", ".js"}:
                 out.write(path, folder + "docs/" + path.name)
         out.write(WEB / "vendor" / "qrcode.js", folder + "docs/vendor/qrcode.js")
+        for path in sorted((WEB / "vendor" / "pdfjs").iterdir()):
+            if path.is_file():
+                out.write(path, folder + "docs/vendor/pdfjs/" + path.name)
     print("Built the offline player, LAN host and skill in dist/")
 
 

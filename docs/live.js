@@ -37,7 +37,12 @@
       if (!raw) return null;
       if (!W.managed) return R.restore(raw, key);
       const item = JSON.parse(raw);
-      if (R.validMember(item.secret) && R.validRoom(item.room) && item.expires > Date.now())
+      if (
+        R.validMember(item.secret) &&
+        R.validRoom(item.room) &&
+        item.expires > Date.now() &&
+        (key !== PaperPack.key || PaperPack.validAccess(item.access, W.cloud))
+      )
         return item;
     } catch {}
     save(key, null);
@@ -99,18 +104,20 @@
       } catch {}
     }
     s.data = null;
+    s.paper = null;
     s.pending = null;
     s.connection = null;
     close();
     redraw(true);
   }
-  function start(host, key, room, previous) {
+  function start(host, key, room, previous, paper) {
     leave();
     const state = host && !W.managed ? previous || R.create(key) : null;
     const s = (current = {
       host,
       key,
       room: room || previous?.room || state?.room,
+      paper,
       status: 'connecting',
       data: null,
       pending: null,
@@ -137,7 +144,10 @@
       if (!was) {
         s.room = data.room;
         if (host && W.managed)
-          save(key, JSON.stringify({ room: s.room, secret, expires: data.expires }));
+          save(
+            key,
+            JSON.stringify({ room: s.room, secret, expires: data.expires, access: paper?.access })
+          );
         if (host)
           s.expiry = setTimeout(() => ended(s, 'expired'), Math.max(0, data.expires - Date.now()));
       }
@@ -176,7 +186,11 @@
           const scores = document.querySelector('.live-projection .distribution');
           if (s.show && scores) {
             const { step, slot } = R.position(data.stage);
-            scores.outerHTML = M.distribution(L.deck(key).steps[step], data.bins[slot], false);
+            scores.outerHTML = M.distribution(
+              (s.paper?.deck || L.deck(key)).steps[step],
+              data.bins[slot],
+              false
+            );
           }
           return;
         }
@@ -189,7 +203,17 @@
     }
     queueMicrotask(() => {
       if (current === s && !s.ended)
-        s.connection = W.open({ host, key, room: s.room, secret, state, status, receive, persist });
+        s.connection = W.open({
+          host,
+          key,
+          room: s.room,
+          secret,
+          state,
+          status,
+          receive,
+          persist,
+          paper,
+        });
     });
     return s;
   }
@@ -234,11 +258,12 @@
     W.joinBase() +
     '?lang=' +
     db.lang +
-    (W.cloud ? '' : '&v=0.4.0') +
+    (W.cloud ? '' : '&v=0.5.0') +
     '#join/' +
     s.key +
     '/' +
-    s.room;
+    s.room +
+    (s.paper ? '/' + s.paper.access : '');
   const backup = () =>
     W.lan ? '' : btn('liveHelp', t('校园网连不上？', 'Network trouble?'), 'text-btn minor');
   const fallback = (key) =>
@@ -265,7 +290,7 @@
     ${s.status !== 'unsupported' ? btn('liveRetry', t('重试', 'Retry'), 'text-btn') : ''}${s.host ? backup() : ''}</div>`;
   }
   const title = (d, i) =>
-    `<div class="look-title"><h1>${h(d.title)} <small>${d.key}</small></h1>${i < 5 ? L.progress(i) : ''}</div>`;
+    `<div class="look-title"><h1>${h(d.title)} <small>${d.key === PaperPack.key ? t('论文组会', 'Paper') : d.key}</small></h1>${i < 5 ? L.progress(i, d) : ''}</div>`;
   function startPanel(d, s) {
     const localGuest = !W.presenter;
     const description = localGuest
@@ -295,6 +320,7 @@
        <p>${description}</p>
        ${localGuest ? '' : s ? statusBar(s) : btn('liveStart', t('开启实时组会', 'Start live session'), 'btn primary', d.key)}
        ${s ? alert(s) : ''}
+       ${localGuest || s ? '' : RD.paper.link('btn paper-alt')}
        <small>${useCloud() ? t('无需登录。匿名选择暂存于云端。结束时清空，房间最长开放 2 小时。', 'No sign-in. Anonymous votes are held on the server until the room ends. Rooms expire in two hours.') : W.lan ? t('请使用可信的局域网。房间有效期 2 小时。', 'Use a trusted network. Rooms last two hours.') : t('通过 PeerJS 建立连接。答卷暂存在主持人标签页，请保持打开。房间有效期 2 小时。', 'Connects via PeerJS. Keep this tab open to collect votes. Rooms last two hours.')}</small>
        <div class="start-links">${alternatives(d.key)}${fallback(d.key)}${s ? '' : backup()}</div>
        </aside>
@@ -314,7 +340,7 @@
     return `<div class="panel receipt live-ended"><div class="round-seal">${ic(s.ended === 'ended' ? 'check' : 'info', 29)}</div>
        <h1>${reason}</h1>
        <p>${s.host ? t('再次开启会生成新的参与链接。', 'Starting again creates a fresh invitation.') : t('如果还有下一轮，请扫描主持人的新二维码。', 'Scan the host’s new QR code for another round.')}</p>
-       ${s.host ? btn('liveStart', t('开一场新的组会', 'Start a new session'), 'btn primary', s.key) : ''}
+       ${s.host && s.key === PaperPack.key ? RD.paper.link('btn primary') : s.host ? btn('liveStart', t('开一场新的组会', 'Start a new session'), 'btn primary', s.key) : ''}
        <a href="#looks" class="text-btn">${t('返回改判练习', 'Back to Second Look')}</a></div>`;
   }
   const label = (second) => (second ? t('讨论后再投', 'Revote') : t('独立作答', 'First vote'));
@@ -397,20 +423,20 @@
     const { data } = s;
     return `<div class="lab-work pool live-review">
       <section class="panel lesson"><div class="overline">${t('组会复盘', 'GROUP REVIEW')}</div>
-      <h2>${h(d.lesson)}</h2><p>${h(d.discussion)}</p></section>
+      <h2>${s.paper ? t('回到论文，核对依据', 'Return to the paper') : h(d.lesson)}</h2><p>${s.paper ? t('以下是主持人确认的参考答案。哪一项最值得回到原文继续讨论？', 'These answers were reviewed by the presenter. Which judgment would you revisit?') : h(d.discussion)}</p></section>
       ${d.steps
         .map((q, i) => {
           const again = Boolean(data.repeats & (1 << i));
           const slot = 2 * i + (again ? 1 : 0);
           const row = data.bins[slot];
           return `<section class="panel pool-question">
-          <div class="overline">${L.names()[i]} · ${label(again)} · ${t(`${R.count(row)} 票`, `${R.count(row)} votes`)}</div>
+          <div class="overline">${(s.paper ? PaperPack.labels(db.lang) : L.names())[i]} · ${label(again)} · ${t(`${R.count(row)} 票`, `${R.count(row)} votes`)}</div>
           <h3>${h(q.question)}</h3>
           ${s.host ? '' : mine(data, slot)}
           <details class="compare-base"><summary>${ic('eye', 15)}${t('查看题面', 'Evidence')}</summary><p>${h(q.context)}</p>${L.facts(q)}</details>
           ${M.distribution(q, row, true)}
           ${again ? changes(data, i) : ''}
-          <p class="pool-why">${h(q.why)}</p></section>`;
+          <p class="pool-why">${h(q.why)}${s.paper ? '<br><small>' + h(q.ref) + '</small>' : ''}</p></section>`;
         })
         .join('')}</div>`;
   }
@@ -438,7 +464,7 @@
       response = `<form id="liveForm" class="panel lab-form look-choice" data-stage="${data.stage}">
         <h2>${h(q.question)}</h2>${L.options(q)}
         <div class="lab-actions"><button type="submit" class="btn primary">${t('提交选择', 'Submit vote')}</button></div>
-        <p class="live-note">${W.cloud ? t('仅提交本轮匿名选择，房间结束时清空。', 'Only your anonymous vote is submitted. It is cleared when the host ends the room.') : t('主持人会收到你的匿名选择。每轮限交一次。', 'The host receives your anonymous choice. Submit once per poll.')}</p>
+        <p class="live-note">${s.paper ? t('本题由主持人提供。每轮匿名提交一次。', 'Presenter-provided question. One anonymous vote per poll.') : W.cloud ? t('仅提交本轮匿名选择，房间结束时清空。', 'Only your anonymous vote is submitted. It is cleared when the host ends the room.') : t('主持人会收到你的匿名选择。每轮限交一次。', 'The host receives your anonymous choice. Submit once per poll.')}</p>
         </form>`;
     }
     return `<div class="look-game guest live-guest">
@@ -456,10 +482,46 @@
       ${alert(s)}
     </section>`;
   }
+  function paperScreen(hostPage, id, extra) {
+    const key = PaperPack.key;
+    const valid =
+      W.managed &&
+      !offline &&
+      (hostPage
+        ? W.presenter && id === undefined && extra.length === 0
+        : R.validRoom(id) && extra.length === 1 && PaperPack.validAccess(extra[0], W.cloud));
+    const name = t('论文组会', 'Paper meeting');
+    if (!valid) return [closedView({ ended: 'invalid', host: false }), name];
+    let s = current;
+    if (!s && hostPage) {
+      const previous = saved(key);
+      if (!previous) return [closedView({ ended: 'missing', host: true, key }), name];
+      s = start(true, key, null, previous, { access: previous.access });
+    }
+    if (!s) s = start(false, key, id, null, { access: extra[0] });
+    if (s.ended) return [closedView(s), name];
+    if (!s.data)
+      return [
+        s.host
+          ? `<section class="panel receipt live-connect">${statusBar(s)}<h1>${t('正在准备题目', 'Preparing your quiz')}</h1>${alert(s)}</section>`
+          : connecting(s),
+        name,
+      ];
+    return [s.host ? host(s, s.paper.deck) : participant(s, s.paper.deck), name];
+  }
+  function presentPaper(packed) {
+    if (!W.managed || !W.presenter || current || RD.route()[0] !== 'paper' || saved(PaperPack.key))
+      throw Error('active');
+    close();
+    history.replaceState(null, '', '#meet/' + PaperPack.key);
+    start(true, PaperPack.key, null, null, packed);
+    redraw(true);
+  }
   function screen(page, key) {
     if (!['meet', 'join'].includes(page) || !R.validKey(key)) return null;
     const [, , id, ...extra] = RD.route();
     const hostPage = page === 'meet';
+    if (key === PaperPack.key) return paperScreen(hostPage, id, extra);
     if (hostPage && (offline || id === 'offline')) return null;
     const autoStart = hostPage && W.cloud && id === 'start' && !extra.length;
     const direct = hostPage && !W.managed && id === 'direct';
@@ -536,7 +598,7 @@
     const stage = s?.data?.stage;
     switch (action) {
       case 'liveStart':
-        if (W.presenter && R.validKey(key) && (!s || s.ended)) {
+        if (W.presenter && R.validKey(key) && key !== PaperPack.key && (!s || s.ended)) {
           if (gateway()) {
             location.assign(cloudStart(key));
             break;
@@ -652,6 +714,8 @@
     return true;
   }
   RD.live = {
+    presentPaper,
+    paperActive: () => Boolean(saved(PaperPack.key)),
     screen,
     click,
     submit,

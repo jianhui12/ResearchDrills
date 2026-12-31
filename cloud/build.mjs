@@ -47,9 +47,14 @@ function bundle() {
         `const R=(()=>{const module={exports:{}};\n${read('docs/room.js')}\nreturn module.exports;})();`
     )
     .replace(/export \{ handle \};\s*$/, '');
+  const pdfFiles = {
+    'pdf.mjs': read('docs/vendor/pdfjs/pdf.mjs'),
+    'pdf.worker.mjs': read('docs/vendor/pdfjs/pdf.worker.mjs'),
+    maps: JSON.parse(read('docs/vendor/pdfjs/maps.json')),
+  };
   return (
     code +
-    `\nconst page=${JSON.stringify(index)};\nexport default { fetch(request,env){return handle(request,env,page);} };\n`
+    `\nconst pdfFiles=${JSON.stringify(pdfFiles)};\nconst page=${JSON.stringify(index)};\nexport default { fetch(request,env){return handle(request,env,page,Date.now(),pdfFiles);} };\n`
   );
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

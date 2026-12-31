@@ -1,3 +1,6 @@
 * text=auto eol=lf
 *.png binary
 *.zip binary
+docs/vendor/pdfjs/* linguist-vendored
+docs/vendor/pdfjs/*.mjs -diff
+docs/vendor/pdfjs/maps.json -diff
